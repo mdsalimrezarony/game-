@@ -324,7 +324,7 @@ Avoid default AI looks: purple gradients, cream background with terracotta, blac
 Start /data, /security, /architecture and /docs with a 3-sentence plain summary that also has a Bangla version.
 On /security, /data and /docs, divide claims into Built, Simulated and Planned. Each "Built" claim links to the page that proves it. Browser-only role switching is a demo, not real authentication; say so.
 # PERMISSIONS I GIVE YOU
-I authorize git add, git commit and `git push origin main` to this repo's existing remote. The Vercel project ztl-r4 already exists and is empty. I authorize linking this folder to it after the app is scaffolded, because a .vercel folder blocks create-next-app, setting its framework to Next.js, and production deploys of ztl-r4 with `vercel --prod --yes --scope rony-170d`, as many times as this task needs. .gitignore must cover node_modules, .env* and .vercel. Never commit or print a token or secret.
+I authorize git add, git commit and `git push origin main` to this repo's existing remote. The Vercel project game already exists and is empty. I authorize linking this folder to it after the app is scaffolded, because a .vercel folder blocks create-next-app, setting its framework to Next.js, and production deploys of game with `vercel --prod --yes --scope rony-170d`, as many times as this task needs. .gitignore must cover node_modules, .env* and .vercel. Never commit or print a token or secret.
 # TIME PLAN (minutes after you start; read the clock at every phase)
 0. 
 Record the start time, FREEZE and HANDOVER. Save this message word for word to docs/MASTER_PROMPT.md. Create the app non-interactively with create-next-app in this folder.
