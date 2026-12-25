@@ -17,4 +17,5 @@ export const CYCLES: { at: string; scores: [number, number, number, number]; wea
   { at: "13:17", scores: [90, 91, 92, 92], weak: "Three page headings were only in English. A shared link showed no picture.", changed: "Headings in Bangla. Shared links show the road. If the live model returns nothing and the rules can read the words, the rules are used." },
   { at: "13:20", scores: [90, 92, 92, 93], weak: "A slow phone would have stuttered for a long time before the game lowered its picture quality.", changed: "The game now measures real time, steps down within seconds, has a third lighter level, and keeps watching during the ride." },
   { at: "13:22", scores: [90, 92, 92, 93], weak: "Times in Bangla text ended in AM or PM.", changed: "Bangla times use the 24-hour clock. A cold look at seven phone pages found nothing else to fix." },
+  { at: "13:25", scores: [90, 92, 93, 93], weak: "After a fall the riding hints stayed on screen, and the ending chart had labels on its lines and an odd 0.0 seconds.", changed: "All three fixed. Tipping four tall sacks was checked in the live game: the van goes over, villagers lift it, the trip and the log say so." },
 ];

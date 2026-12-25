@@ -9,11 +9,11 @@ import { tipKmh } from "@/lib/physics";
 import { useLang, useN, useT } from "@/lib/i18n";
 import type { Bi } from "@/lib/types";
 
-interface Hud { kmh: number; tip: number | null; bend: { dir: number; gap: number } | null; ratio: number; breath: number; points: number; dist: number; segs: SegmentLog[]; near: "load" | "drop" | null; edge: boolean; kg: number; tired: boolean; nextStop: number; ahead: "person" | "animal" | null }
+interface Hud { kmh: number; tip: number | null; bend: { dir: number; gap: number } | null; ratio: number; breath: number; points: number; dist: number; segs: SegmentLog[]; near: "load" | "drop" | null; edge: boolean; kg: number; tired: boolean; nextStop: number; ahead: "person" | "animal" | null; over: boolean }
 const readHud = (s: Sim): Hud => {
   const b = BENDS.find((q) => q.s + q.len * 0.6 > s.s && q.s - s.s < 45 && bendRadius(q) < 20);
   const n = STOPS.find((q) => q.s > s.s);
-  return { kmh: s.kmh, tip: b ? tipKmh(s.h, bendRadius(b)) : null, bend: b ? { dir: Math.sign(b.deg), gap: Math.max(0, b.s - s.s) } : null, ratio: s.ratio, breath: s.stamina, points: s.points, dist: s.distance, segs: s.segments.map((x) => ({ ...x })), near: s.near, edge: s.over > -0.1, kg: s.kg, tired: s.tired, nextStop: n ? n.s - s.s : 0, ahead: (() => { const f = s.folk.find((q) => !q.passed && !q.warned && q.s - s.s > 1 && q.s - s.s < 24); return f ? (isAnimal(f.kind) ? "animal" : "person") : null; })() };
+  return { kmh: s.kmh, tip: b ? tipKmh(s.h, bendRadius(b)) : null, bend: b ? { dir: Math.sign(b.deg), gap: Math.max(0, b.s - s.s) } : null, ratio: s.ratio, breath: s.stamina, points: s.points, dist: s.distance, segs: s.segments.map((x) => ({ ...x })), near: s.near, edge: s.over > -0.1, kg: s.kg, tired: s.tired, over: !!s.done, nextStop: n ? n.s - s.s : 0, ahead: (() => { const f = s.folk.find((q) => !q.passed && !q.warned && q.s - s.s > 1 && q.s - s.s < 24); return f ? (isAnimal(f.kind) ? "animal" : "person") : null; })() };
 };
 
 export function Ride({ cfg, watch = false, lines = [], lastFall = 0, onEnd, onExit }: { lastFall?: number; cfg: RideConfig; watch?: boolean; lines?: string[]; onEnd: (r: RideResult) => void; onExit: () => void }) {
@@ -71,7 +71,7 @@ export function Ride({ cfg, watch = false, lines = [], lastFall = 0, onEnd, onEx
           {watch && <><span className="hidden rounded-md bg-pond/85 px-3 py-2.5 font-semibold text-white md:block">{t("Watching a careful rider", "সাবধানী চালক দেখছ")}</span><button className="min-h-11 whitespace-nowrap rounded-md bg-mustard px-3 font-bold text-ink" onClick={onExit}>{t("Ride it yourself", "নিজে চালাও")}</button></>}
           <button className="min-h-11 rounded-md bg-pond/85 px-3 font-bold text-white" onClick={() => setP(!pause)} aria-pressed={pause}>{t("Pause", "থামাও")}</button>
         </div>
-        {h.bend && h.tip && !pause && (
+        {h.bend && h.tip && !pause && !h.over && (
           <div className={`absolute left-1/2 top-16 flex -translate-x-1/2 items-center gap-3 rounded-md border-2 border-ink px-3 py-1 sm:top-[72px] ${fast ? "bg-red text-white" : "bg-mustard text-ink"}`}>
             <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden style={{ transform: h.bend.dir < 0 ? "scaleX(-1)" : undefined }}><path d="M8 27V15q0-7 8-7h6" fill="none" stroke="currentColor" strokeWidth="4" /><path d="M20 1.5 28.5 8 20 14.5Z" fill="currentColor" /></svg>
             <p className="whitespace-nowrap font-bold leading-tight">{h.bend.gap > 1 ? t(`Bend in ${Math.round(h.bend.gap)} m`, `${n(Math.round(h.bend.gap))} মিটারে বাঁক`) : t("In the bend", "বাঁকের ভেতর")}<br /><span className="font-semibold">{h.tip > 17 ? t("wide and easy", "চওড়া, সহজ") : t(`tips at ${h.tip.toFixed(0)} km/h`, `${n(h.tip.toFixed(0))} কিমিতে উল্টায়`)}</span></p>
@@ -87,21 +87,20 @@ export function Ride({ cfg, watch = false, lines = [], lastFall = 0, onEnd, onEx
           </div>
           <div className="w-32 rounded-md bg-pond/85 px-3 py-1.5 text-white side:w-24 mouse:w-44"><div className="flex justify-between text-sm font-semibold"><span>{t("Breath", "দম")}</span>{h.kg > 0 && <span>{n(h.kg)} {t("kg", "কেজি")}</span>}</div><div className="mt-1 h-2.5 rounded-sm bg-white/25"><div className={`h-full rounded-sm ${h.breath < 0.25 ? "bg-[#ff8a7e]" : "bg-[#9fd3b4]"}`} style={{ width: `${h.breath * 100}%` }} /></div></div>
         </div>
-        {h.edge && !pause && !simDone(h) && <p className="absolute bottom-[262px] side:bottom-[116px] left-1/2 -translate-x-1/2 rounded bg-red px-3 py-1 font-bold text-white mouse:bottom-20">{t("Wheel at the edge", "চাকা কিনারায়")}</p>}
+        {h.edge && !pause && !h.over && <p className="absolute bottom-[262px] side:bottom-[116px] left-1/2 -translate-x-1/2 rounded bg-red px-3 py-1 font-bold text-white mouse:bottom-20">{t("Wheel at the edge", "চাকা কিনারায়")}</p>}
         {!watch && <div className="absolute inset-x-2 bottom-2 flex items-end justify-between gap-3 mouse:hidden">
           <div className="relative h-[72px] min-w-0 flex-1 touch-none side:w-[190px] side:flex-none md:max-w-sm rounded-lg border-2 border-white/80 bg-pond/75" role="slider" aria-label={t("Steer", "ঘোরাও")} aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(knob * 100)} tabIndex={0} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); steer(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) steer(e); }} onPointerUp={free} onPointerCancel={free}>
             <span className="absolute inset-y-0 left-2 grid place-items-center text-xl text-white" aria-hidden>◀</span><span className="absolute inset-y-0 right-2 grid place-items-center text-xl text-white" aria-hidden>▶</span><span className="absolute top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink bg-mustard" style={{ left: `${50 + knob * 36}%` }} />
           </div>
           <div className="grid grid-cols-2 gap-2"><button className={`${pad} h-14 w-[68px]`} onPointerDown={() => { inp.current.bell = true; }}>{t("Bell", "ঘণ্টা")}</button><button className={`${pad} h-14 w-[68px]`} {...hold("brake")}>{t("Brake", "ব্রেক")}</button><button className={`${pad} col-span-2 h-[72px] text-xl`} {...hold("pedal")}>{t("Pedal", "প্যাডেল")}</button></div>
         </div>}
-        {!watch && h.dist < 12 && !h.near && !h.ahead && !pause && <p className="absolute bottom-[214px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-white px-4 py-2 font-bold text-ink side:bottom-[68px] mouse:hidden">{h.kmh < 1 ? t("Hold Pedal to start", "শুরু করতে প্যাডেল ধরে রাখো") : t("Slide left or right to steer", "ঘোরাতে ডানে-বাঁয়ে টানো")}</p>}
-        {!watch && h.dist < 25 && <p className="absolute bottom-24 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-pond/85 px-4 py-2 font-semibold text-white mouse:block">{t("W or ↑ pedal · A D or ← → steer · S or ↓ brake · Space bell", "W বা ↑ প্যাডেল · A D বা ← → ঘোরাও · S বা ↓ ব্রেক · Space ঘণ্টা")}</p>}
+        {!watch && !h.over && h.dist < 12 && !h.near && !h.ahead && !pause && <p className="absolute bottom-[214px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-white px-4 py-2 font-bold text-ink side:bottom-[68px] mouse:hidden">{h.kmh < 1 ? t("Hold Pedal to start", "শুরু করতে প্যাডেল ধরে রাখো") : t("Slide left or right to steer", "ঘোরাতে ডানে-বাঁয়ে টানো")}</p>}
+        {!watch && h.dist < 25 && !h.over && <p className="absolute bottom-24 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-pond/85 px-4 py-2 font-semibold text-white mouse:block">{t("W or ↑ pedal · A D or ← → steer · S or ↓ brake · Space bell", "W বা ↑ প্যাডেল · A D বা ← → ঘোরাও · S বা ↓ ব্রেক · Space ঘণ্টা")}</p>}
         {pause && <div className="absolute inset-0 grid place-items-center bg-ink/70 p-4"><div className="panel w-full max-w-sm p-5 text-ink"><h2>{t("Resting at the roadside", "রাস্তার পাশে জিরাচ্ছ")}</h2><div className="mt-4 grid gap-2"><button autoFocus className="btn btn-main" onClick={() => setP(false)}>{t("Keep riding", "চালিয়ে যাও")}</button><button className="btn" onClick={() => { const m = !muted; setMuted(m); if (sound.current) { sound.current.musicOn = !m; } }} aria-pressed={muted}>{muted ? t("Turn music on", "সুর চালু করো") : t("Turn music off", "সুর বন্ধ করো")}</button><button className="btn" onClick={() => { if (watch) onExit(); else { simRef.current?.stopRide(); setP(false); } }}>{t("End this ride", "রাইড শেষ করো")}</button></div></div></div>}
       </>}
     </div>
   );
 }
-const simDone = (h: Hud) => h.kmh === 0 && h.dist > 5;
 /** The home page shows the real game, ridden by the careful rider. */
 export function LiveRoad({ className = "" }: { className?: string }) {
   const cv = useRef<HTMLCanvasElement>(null), bx = useRef<HTMLDivElement>(null); const [on, setOn] = useState(false);
