@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     } catch (e) { reasons.push(`${model}:${stop.signal.aborted ? "timeout" : e instanceof Error && /^(upstream|schema)/.test(e.message) ? e.message : "parse"}`); throw e; }
   };
   try { // the second model starts after 0.8 s, or at once if the first one fails
-    const first = call(MODELS[0]); const second = Promise.race([first.then(() => undefined, () => undefined), new Promise<void>((r) => setTimeout(r, task === "read" ? 800 : 2500))]).then(() => { if (stop.signal.aborted) throw new Error("done"); return call(MODELS[1]); });
+    const first = call(MODELS[0]); const second = Promise.race([first.then(() => undefined, () => undefined), new Promise<void>((r) => setTimeout(r, task === "read" ? 800 : 2500))]).then(() => { if (stop.signal.aborted) throw new Error("done"); return call(MODELS[1]).catch(async (e) => { if (!/upstream-5/.test(String(e?.message)) || stop.signal.aborted) throw e; await new Promise((r) => setTimeout(r, 500)); return call(MODELS[1]); }); }); // one more try when Google is briefly overloaded
     return NextResponse.json({ ok: true, ...(await Promise.any([first, second])) }, { headers: { "Cache-Control": "no-store" } });
   } catch { console.warn("ai route fell back", task, reasons.join(" ")); return fail(reasons.some((x) => x.includes("429")) ? "rate" : reasons.some((x) => x.includes("upstream")) ? "upstream" : "timeout", 502); } finally { clearTimeout(timer); stop.abort(); }
 }

@@ -1,5 +1,6 @@
 /** Bangla for the detail on the document pages, keyed by the English text. A missing key shows the English. */
 export const DOC_BN: Record<string, string> = {
+ "The free daily quota of the first model ran out during our tests. The second model answers then, and if both are busy the backup rules do.": "পরীক্ষার সময় প্রথম মডেলের দৈনিক ফ্রি সীমা শেষ হয়ে গিয়েছিল। তখন দ্বিতীয় মডেল উত্তর দেয়, দুটোই ব্যস্ত থাকলে ব্যাকআপ নিয়ম কাজ করে।",
  "A next trip suggested from how the ride went": "রাইড কেমন গেল দেখে পরের ট্রিপের পরামর্শ",
  "End of a ride": "রাইডের শেষে",
  "Touch": "আঙুলে চালানো",
@@ -223,7 +224,7 @@ export const DOC_BN: Record<string, string> = {
  "Setting": "বিষয়",
  "Value": "মান",
  "Models": "মডেল",
- "gemini-3.6-flash first. gemini-3.5-flash-lite joins after 0.8 s when reading (2.5 s when writing) or on an error, and the first valid answer wins": "আগে gemini-3.6-flash। পড়ার সময় ০.৮ সেকেন্ড পর (লেখার সময় ২.৫) বা সমস্যা হলে gemini-3.5-flash-lite যোগ দেয়, আগে যার ঠিক উত্তর আসে সেটাই নেওয়া হয়",
+ "gemini-3.6-flash first. gemini-3.5-flash-lite joins after 0.8 s when reading (2.5 s when writing) or on an error, and the first valid answer wins. A brief overload at Google gets one more try": "আগে gemini-3.6-flash। পড়ার সময় ০.৮ সেকেন্ড পর (লেখার সময় ২.৫) বা সমস্যা হলে gemini-3.5-flash-lite যোগ দেয়, আগে যার ঠিক উত্তর আসে সেটাই নেওয়া হয়। গুগল অল্প সময় ব্যস্ত থাকলে আরেকবার চেষ্টা হয়",
  "Jobs": "কাজ",
  "Read text, explain the ranking, draft a message": "লেখা পড়া, ক্রম বোঝানো, বার্তার খসড়া",
  "Limits": "সীমা",
