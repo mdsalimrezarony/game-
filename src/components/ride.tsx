@@ -15,12 +15,12 @@ const readHud = (s: Sim): Hud => {
   return { kmh: s.kmh, tip: b ? tipKmh(s.h, bendRadius(b)) : null, bend: b ? { dir: Math.sign(b.deg), gap: Math.max(0, b.s - s.s) } : null, ratio: s.ratio, breath: s.stamina, points: s.points, dist: s.distance, segs: s.segments.map((x) => ({ ...x })), near: s.near, edge: s.over > -0.1, kg: s.kg, tired: s.tired, nextStop: n ? n.s - s.s : 0, ahead: (() => { const f = s.folk.find((q) => !q.passed && !q.warned && q.s - s.s > 1 && q.s - s.s < 24); return f ? (isAnimal(f.kind) ? "animal" : "person") : null; })() };
 };
 
-export function Ride({ cfg, watch = false, lines = [], onEnd, onExit }: { cfg: RideConfig; watch?: boolean; lines?: string[]; onEnd: (r: RideResult) => void; onExit: () => void }) {
+export function Ride({ cfg, watch = false, lines = [], lastFall = 0, onEnd, onExit }: { lastFall?: number; cfg: RideConfig; watch?: boolean; lines?: string[]; onEnd: (r: RideResult) => void; onExit: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), inp = useRef<Input>({ steer: 0, pedal: false, brake: false, bell: false }), keys = useRef(new Set<string>()), slide = useRef(0), paused = useRef(false), sound = useRef<RideSound | null>(null), simRef = useRef<Sim | null>(null);
   const t = useT(), n = useN(), { lang } = useLang(); const [hud, setHud] = useState<Hud | null>(null); const [note, setNote] = useState<{ id: number; b: Bi; tone: "good" | "say" | "warn" } | null>(null); const [pause, setPause] = useState(false); const [muted, setMuted] = useState(false); const [fail, setFail] = useState(false); const [knob, setKnob] = useState(0); const endCb = useRef(onEnd); useEffect(() => { endCb.current = onEnd; });
   const setP = useCallback((p: boolean) => { paused.current = p; setPause(p); sound.current?.mute(p); }, []);
   useEffect(() => {
-    const sim = new Sim(cfg); simRef.current = sim; let raf = 0, last = 0, acc = 0, hudT = 0, ended = false, dead = false, slowN = 0, frames = 0, noteId = 0, sayT = -20, scene: Scene3D | null = null; const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sim = new Sim(cfg); simRef.current = sim; let raf = 0, last = 0, acc = 0, hudT = 0, ended = false, dead = false, slowN = 0, frames = 0, noteId = 0, sayT = -20, flag = !watch && lastFall > cfg.from * 250 + 20 && lastFall < cfg.to * 250 - 5 ? lastFall : 0, wasEdge = false, awake: WakeLockSentinel | null = null, scene: Scene3D | null = null; const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const say = (b: Bi, tone: "good" | "say" | "warn") => setNote({ id: ++noteId, b, tone });
     const cv = canvas.current!, bx = box.current!; const ro = new ResizeObserver(() => scene?.resize(bx.clientWidth, bx.clientHeight));
     const loop = (now: number) => {
@@ -33,18 +33,21 @@ export function Ride({ cfg, watch = false, lines = [], onEnd, onExit }: { cfg: R
         else if (e.k === "goods") { sound.current?.good(); say({ en: `Goods delivered. +${e.pts}`, bn: `মাল পৌঁছেছে। +${e.pts}` }, "good"); } else if (e.k === "loaded") say({ en: "Loaded. The van sits higher now, so take bends slower.", bn: "মাল উঠেছে। ভ্যান এখন উঁচু, বাঁকে আরও আস্তে।" }, "warn");
         else if (e.k === "giveway") { if (lines.length && sim.time - sayT > 14) { sayT = sim.time; const l = lines[Math.floor(sim.time) % lines.length]; say({ en: `“${l}” +${e.pts}`, bn: `“${l}” +${e.pts}` }, "say"); } else say({ en: `You gave way. +${e.pts}`, bn: `পথ ছেড়ে দিলে। +${e.pts}` }, "good"); }
         else if (e.k === "eased" && !watch) say({ en: "The helping hand eases off now. Steer into the bends.", bn: "সাহায্য এখন কমল। বাঁকে নিজে ঘোরাও।" }, "warn");
-        else if (e.k === "tired") say({ en: "Out of breath. Stop pedalling for a moment.", bn: "দম ফুরিয়েছে। একটু প্যাডেল থামাও।" }, "warn"); else if (e.k === "end" && sim.done !== "arrived") sound.current?.fall();
+        else if (e.k === "tired") say({ en: "Out of breath. Stop pedalling for a moment.", bn: "দম ফুরিয়েছে। একটু প্যাডেল থামাও।" }, "warn"); else if (e.k === "end" && sim.done !== "arrived") { sound.current?.fall(); if (!watch) navigator.vibrate?.(140); }
       }
+      if (flag && sim.s > flag + 1 && !sim.done) { flag = 0; say({ en: "You passed the place where your last ride ended.", bn: "গতবার যেখানে রাইড শেষ হয়েছিল, সেটা পেরোলে।" }, "good"); }
+      const edge = !watch && sim.over > -0.1; if (edge && !wasEdge) navigator.vibrate?.(45); wasEdge = edge;
       scene.frame(sim, dt); sound.current?.tick(sim); hudT += dt; if (hudT > 0.1) { hudT = 0; setHud(readHud(sim)); }
       if (sim.done && !ended && sim.sinceEnd > (sim.done === "arrived" ? 1 : ["tipped", "left_road", "hit_wall"].includes(sim.done) ? 4.4 : 0.8)) { ended = true; endCb.current(sim.result()); }
     };
+    const stayAwake = () => { if (!watch && !document.hidden) navigator.wakeLock?.request("screen").then((l) => { if (dead) l.release(); else awake = l; }).catch(() => {}); }; stayAwake();
     if (!watch) { try { sound.current = new RideSound(); sound.current.resume(); } catch {} }
-    import("@/lib/game/scene").then((m) => { if (dead) return; try { const small = Math.min(screen.width, screen.height) < 500 && (navigator.hardwareConcurrency ?? 4) <= 4; scene = new m.Scene3D(cv, small ? "low" : "high"); scene.still = still; scene.resize(bx.clientWidth, bx.clientHeight); ro.observe(bx); raf = requestAnimationFrame(loop); } catch { setFail(true); } }).catch(() => setFail(true));
+    import("@/lib/game/scene").then((m) => { if (dead) return; try { const small = Math.min(screen.width, screen.height) < 500 && (navigator.hardwareConcurrency ?? 4) <= 4; scene = new m.Scene3D(cv, small ? "low" : "high"); scene.still = still; if (flag) scene.markFall(flag); scene.resize(bx.clientWidth, bx.clientHeight); ro.observe(bx); raf = requestAnimationFrame(loop); } catch { setFail(true); } }).catch(() => setFail(true));
     const KEYS = ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " "];
     const kd = (e: KeyboardEvent) => { const key = e.key.toLowerCase(); if (key === "p" || key === "escape") { setP(!paused.current); return; } if (!KEYS.includes(key) || (paused.current && key === " ")) return; e.preventDefault(); if (key === " ") { if (!e.repeat) inp.current.bell = true; } else keys.current.add(key); };
-    const ku = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase()); const held = keys.current; const blur = () => held.clear(); const vis = () => { if (document.hidden && !sim.done) setP(true); };
+    const ku = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase()); const held = keys.current; const blur = () => held.clear(); const vis = () => { if (document.hidden && !sim.done) setP(true); stayAwake(); };
     addEventListener("keydown", kd); addEventListener("keyup", ku); addEventListener("blur", blur); document.addEventListener("visibilitychange", vis);
-    return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("blur", blur); document.removeEventListener("visibilitychange", vis); sound.current?.close(); sound.current = null; scene?.dispose(); held.clear(); };
+    return () => { dead = true; awake?.release().catch(() => {}); cancelAnimationFrame(raf); ro.disconnect(); removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("blur", blur); document.removeEventListener("visibilitychange", vis); sound.current?.close(); sound.current = null; scene?.dispose(); held.clear(); };
     // a ride keeps the settings it started with
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

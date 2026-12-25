@@ -275,6 +275,11 @@ export class Scene3D {
     const g = f.kind === "farmer" ? person(shirts[f.col], low[f.col], { hat: f.col % 2 === 0 }) : f.kind === "child" ? person(0xf1f1ea, 0x27518a, { child: true, bag: true }) : f.kind === "woman" ? join([person(0x983244, f.col % 2 ? 0xc0562f : 0x2f7d62, { sari: true }), part(box(1.3, 0.03, 1.7), 0xd9b45e, [0.9, 0.03, 0], [0, 0, 0], [1, 1, 1], 0.2)]) : f.kind === "cow" ? cow(f.col % 2 ? 0xa8764a : 0xe4dccb) : f.kind === "goat" ? goat(f.col % 2 ? 0x2c2420 : 0x8d6a48) : f.kind === "duck" ? ducks() : cart();
     if (f.kind === "woman") g.rotateY(f.home > 0 ? 0 : Math.PI); const m = new THREE.Mesh(g, this.mat); m.castShadow = true; return m;
   }
+  /** A red cloth on a bamboo stick where the last ride ended. */
+  markFall(s: number) {
+    for (const side of [-1, 1]) { const p = place(s, side * (halfWidth(s, side) + 0.3)); this.add(this.cached("pole", () => part(cyl(0.05, 0.06, 3.4, 6), 0xa8934f, [0, 0.75, 0])), s, p.x, -0.9, p.z, 0);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.42), new THREE.MeshBasicMaterial({ color: 0xc0242f, side: THREE.DoubleSide })), q = place(s, side * (halfWidth(s, side) + 0.3) + side * 0.38); m.position.set(q.x, 1.3, q.z); m.rotation.y = -p.th; this.chunk(s).add(m); }
+  }
   frame(sim: Sim, dt: number, view: "ride" | "attract" = "ride") {
     this.t += dt; if (!this.still) this.sway.value = this.t;
     const p = place(sim.s, sim.d), yaw = -(p.th + sim.eps), slow = sim.sinceEnd;

@@ -24,8 +24,9 @@ export function Play() {
   const go = (c: RideConfig, id: string | null) => { if (id) { const x = s.trips.find((q) => q.id === id); if (x?.status !== "riding") { const o = st.do({ t: "start", id }, false); if (o.err) return; } } setTrip(id); setCfg(c); setWatch(false); setRes(null); setKey((k) => k + 1); setMode("ride"); window.scrollTo(0, 0); };
   const goTrip = (id: string) => { const x = s.trips.find((q) => q.id === id), o = x && chosen(x); if (o) go({ from: o.from, to: o.to, load: o.load, help: o.help, jobs: false }, id); };
   const free = (help = cfg.help) => go({ from: half === "last" ? 4 : half === "from" ? start : 0, to: 6, load: EMPTY, help, jobs: true, ...(half === "day" ? { day } : {}) }, null);
+  const lastFall = cfg.day ? 0 : s.runs.filter((r) => r.riderId === s.riderId && !r.day && ["tipped", "left_road", "hit_wall", "hit_person", "hit_animal"].includes(r.end)).sort((a, b) => b.at.localeCompare(a.at))[0]?.endS ?? 0;
   const dayBest = Math.max(0, ...s.runs.filter((r) => r.riderId === s.riderId && r.day === day).map((r) => r.points));
-  if (mode === "ride") return <><h1 className="sr-only">{t("Ride the Nisbetganj road", "নিসবেতগঞ্জের রাস্তায় চালাও")}</h1><Ride key={key} cfg={cfg} watch={watch} lines={s.lines.filter((l) => l.status === "checked").map((l) => l.text)} onExit={() => { setMode("menu"); setWatch(false); }} onEnd={(r) => { if (watch) { setMode("menu"); setWatch(false); return; } st.do({ t: "ride", result: { ...r, trace: undefined }, tripId }, true); setRes(r); setMode("end"); }} /></>;
+  if (mode === "ride") return <><h1 className="sr-only">{t("Ride the Nisbetganj road", "নিসবেতগঞ্জের রাস্তায় চালাও")}</h1><Ride key={key} cfg={cfg} watch={watch} lastFall={lastFall} lines={s.lines.filter((l) => l.status === "checked").map((l) => l.text)} onExit={() => { setMode("menu"); setWatch(false); }} onEnd={(r) => { if (watch) { setMode("menu"); setWatch(false); return; } st.do({ t: "ride", result: { ...r, trace: undefined }, tripId }, true); setRes(r); setMode("end"); }} /></>;
   if (mode === "end" && res) {
     const won = res.end === "arrived", total = res.to - res.from;
     return (
