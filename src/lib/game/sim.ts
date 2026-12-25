@@ -11,7 +11,7 @@ export interface Job { id: string; kind: GoodsKind; qty: number; stacking: Stack
 export type FolkKind = "farmer" | "child" | "woman" | "cow" | "goat" | "duck" | "cart";
 export interface Folk { id: number; kind: FolkKind; s: number; d: number; vs: number; r: number; home: number; phase: number; aside: number; warned: boolean; slowed: boolean; passed: boolean; col: number }
 export interface SegmentLog { clean: boolean; gaveWay: number; goods: number; reached: boolean }
-export type SimEvent = { k: "stop"; i: number; pts: number; clean: boolean } | { k: "giveway" | "goods" | "loaded" | "bell" | "end" | "tired" | "bump"; pts?: number; kind?: GoodsKind };
+export type SimEvent = { k: "stop"; i: number; pts: number; clean: boolean } | { k: "giveway" | "goods" | "loaded" | "bell" | "end" | "tired" | "bump" | "eased"; pts?: number; kind?: GoodsKind };
 export interface RideResult { distance: number; points: number; end: EndReason; endS: number; seconds: number; stops: number; delivered: number; gaveWay: number; cleanStops: number; segments: SegmentLog[]; help: boolean; from: number; to: number; day?: string; trace?: TracePoint[] }
 
 const TOP = VAN.topKmh / 3.6;
@@ -30,7 +30,7 @@ export class Sim {
   s: number; d = 0; eps = 0; v = 0; delta = 0; lift = 0; stamina = 1; time = 0; crank = 0; steerIn = 0;
   points = 0; startS: number; endS: number; done: EndReason | null = null; sinceEnd = 0; side = 1;
   jobs: Job[]; folk: Folk[]; carried: Load; segments: SegmentLog[] = []; events: SimEvent[] = [];
-  ratio = 0; over = -1; dwell = 0; bellT = -9; tired = false; near: "load" | "drop" | null = null; private metres = 0; trace: TracePoint[] = []; private traceT = 0; delivered = 0; gaveWay = 0; cleanStops = 0; stopsReached = 0;
+  ratio = 0; over = -1; dwell = 0; bellT = -9; tired = false; near: "load" | "drop" | null = null; private eased = false; private metres = 0; trace: TracePoint[] = []; private traceT = 0; delivered = 0; gaveWay = 0; cleanStops = 0; stopsReached = 0;
 
   constructor(public cfg: RideConfig) {
     this.startS = cfg.from * STOP_GAP; this.endS = Math.min(ROUTE_LEN, cfg.to * STOP_GAP); this.s = this.startS;
@@ -67,9 +67,10 @@ export class Sim {
     const max = (26 - 7 * Math.min(1, this.v / TOP)) * (Math.PI / 180);
     let target = this.steerIn * max;
     if (this.cfg.help) {
+      const grip = this.distance < 250 ? 1 : 0.6; if (grip < 1 && !this.eased) { this.eased = true; this.events.push({ k: "eased" }); } // firm to the first stop, then the rider must steer too
       const look = this.s + 0.9 + this.v * 0.35;
       const ff = Math.atan(VAN.wheelbase * curvature(look)) - (Math.abs(want) < 0.1 ? this.eps * 0.55 + this.d * 0.07 : this.eps * 0.15);
-      target = Math.max(-max, Math.min(max, target * 0.8 + ff * 0.92));
+      target = Math.max(-max, Math.min(max, target * 0.8 + ff * 0.92 * grip));
     }
     this.delta += Math.max(-1.6 * dt, Math.min(1.6 * dt, target - this.delta));
     // pedalling, breath and brakes
@@ -80,9 +81,11 @@ export class Sim {
     if (this.stamina > 0.3) this.tired = false;
     let top = TOP * (this.tired ? 0.62 : 1);
     if (this.cfg.help) for (let a = 0; a < 9; a += 1.5) { const k = Math.abs(curvature(this.s + a)); if (k > 0.02) top = Math.min(top, Math.max(1.8, 0.82 * Math.sqrt(limit / k))); }
+    let ease = 1.1;
+    if (this.cfg.help) for (const f of this.folk) { const gap = f.s - this.s; if (f.passed || gap < -0.6 || gap > 13 || Math.abs(f.d - this.d) > 0.75 + f.r) continue; top = Math.min(top, gap < 3.6 ? 0.35 : 0.35 + (gap - 3.6) * 0.34); ease = 2.6; } // the helping hand also slows for people and animals in the way
     let acc = -0.28 - 0.02 * this.v * this.v;
     if (inp.brake) acc = -2.7;
-    else if (inp.pedal) acc = this.v < top ? (1.35 * (1 - (this.v / (top * 1.04)) ** 3)) / (1 + this.kg / 420) : -1.1;
+    else if (inp.pedal) acc = this.v < top ? (1.35 * (1 - (this.v / (top * 1.04)) ** 3)) / (1 + this.kg / 420) : -ease;
     this.v = Math.max(0, this.v + acc * dt);
     if (inp.bell && this.time - this.bellT > 0.35) { this.bellT = this.time; this.events.push({ k: "bell" }); }
     this.move(dt, 1);
@@ -181,7 +184,7 @@ export function autopilot(sim: Sim): Input {
   }
   if (sim.near && sim.jobs.some((j) => j.state !== "done")) top = Math.min(top, 1.1);
   const ff = Math.atan(VAN.wheelbase * curvature(sim.s + 0.8 + sim.v * 0.45)), max = (26 - 7 * Math.min(1, sim.v / TOP)) * (Math.PI / 180);
-  const steer = sim.cfg.help ? (avoid - sim.d) * 0.1 : (ff - sim.eps * 0.9 - (sim.d - avoid) * 0.22) / max;
+  const steer = sim.cfg.help && sim.distance < 250 ? (avoid - sim.d) * 0.1 : sim.cfg.help ? (ff * 0.42 - sim.eps * 0.6 - (sim.d - avoid) * 0.2) / max : (ff - sim.eps * 0.9 - (sim.d - avoid) * 0.22) / max;
   return { steer, pedal: sim.v < top, brake: sim.v > top + 0.35, bell };
 }
 export { STRUCTURES };

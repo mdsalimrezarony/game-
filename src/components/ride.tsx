@@ -32,6 +32,7 @@ export function Ride({ cfg, watch = false, lines = [], onEnd, onExit }: { cfg: R
         if (e.k === "bell") sound.current?.bell(); else if (e.k === "stop") { sound.current?.good(); const st = STOPS[e.i]; say({ en: `${st.en}. +${e.pts}${e.clean ? ", wheels never touched the edge" : ""}`, bn: `${st.bn}। +${e.pts}${e.clean ? ", চাকা কিনারায় লাগেনি" : ""}` }, "good"); }
         else if (e.k === "goods") { sound.current?.good(); say({ en: `Goods delivered. +${e.pts}`, bn: `মাল পৌঁছেছে। +${e.pts}` }, "good"); } else if (e.k === "loaded") say({ en: "Loaded. The van sits higher now, so take bends slower.", bn: "মাল উঠেছে। ভ্যান এখন উঁচু, বাঁকে আরও আস্তে।" }, "warn");
         else if (e.k === "giveway") { if (lines.length && sim.time - sayT > 14) { sayT = sim.time; const l = lines[Math.floor(sim.time) % lines.length]; say({ en: `“${l}” +${e.pts}`, bn: `“${l}” +${e.pts}` }, "say"); } else say({ en: `You gave way. +${e.pts}`, bn: `পথ ছেড়ে দিলে। +${e.pts}` }, "good"); }
+        else if (e.k === "eased" && !watch) say({ en: "The helping hand eases off now. Steer into the bends.", bn: "সাহায্য এখন কমল। বাঁকে নিজে ঘোরাও।" }, "warn");
         else if (e.k === "tired") say({ en: "Out of breath. Stop pedalling for a moment.", bn: "দম ফুরিয়েছে। একটু প্যাডেল থামাও।" }, "warn"); else if (e.k === "end" && sim.done !== "arrived") sound.current?.fall();
       }
       scene.frame(sim, dt); sound.current?.tick(sim); hudT += dt; if (hudT > 0.1) { hudT = 0; setHud(readHud(sim)); }
