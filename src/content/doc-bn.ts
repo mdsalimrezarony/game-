@@ -1,5 +1,14 @@
 /** Bangla for the detail on the document pages, keyed by the English text. A missing key shows the English. */
 export const DOC_BN: Record<string, string> = {
+ "No graphics chip at all": "গ্রাফিক্স চিপ ছাড়াই",
+ "3 frames a second, 9 after the game lowers its own quality": "সেকেন্ডে ৩ ফ্রেম, খেলা নিজে মান কমালে ৯",
+ "Harsher than any phone, and too slow to enjoy. It shows the three quality steps work within seconds": "যেকোনো ফোনের চেয়ে কঠিন অবস্থা, খেলার জন্য বেশি ধীর। তবে মানের তিন ধাপ যে কয়েক সেকেন্ডেই কাজ করে তা দেখা যায়",
+ "Less-used paths": "কম ব্যবহৃত পথ",
+ "Work": "চলে",
+ "Turn down with a reason, change load, undo, send a message, check a village line, damaged storage, delete, reset, all clicked on the live site": "কারণসহ ফেরত, বোঝা বদল, ফেরানো, বার্তা, গ্রামের কথা যাচাই, নষ্ট ভান্ডার, মোছা, আগের মতো করা, সব চালু সাইটে চেপে দেখা",
+ "Links and secrets": "লিংক আর গোপন তথ্য",
+ "27 inside links open, no errors, no other hosts, no key found": "ভেতরের ২৭টি লিংক খোলে, ত্রুটি নেই, অন্য কোথাও যোগাযোগ নেই, কী পাওয়া যায়নি",
+ "Script on the live site, the code history and the browser files": "চালু সাইট, কোডের ইতিহাস আর ব্রাউজারের ফাইলে স্ক্রিপ্ট দিয়ে",
  "The free daily quota of the first model ran out during our tests. The second model answers then, and if both are busy the backup rules do.": "পরীক্ষার সময় প্রথম মডেলের দৈনিক ফ্রি সীমা শেষ হয়ে গিয়েছিল। তখন দ্বিতীয় মডেল উত্তর দেয়, দুটোই ব্যস্ত থাকলে ব্যাকআপ নিয়ম কাজ করে।",
  "A next trip suggested from how the ride went": "রাইড কেমন গেল দেখে পরের ট্রিপের পরামর্শ",
  "End of a ride": "রাইডের শেষে",

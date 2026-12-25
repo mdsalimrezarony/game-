@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Sim, autopilot, isAnimal, type Input, type RideConfig, type RideResult, type SegmentLog } from "@/lib/game/sim";
 import type { Scene3D } from "@/lib/game/scene";
+import { Pace } from "@/lib/game/pace";
 import { RideSound } from "@/lib/game/audio";
 import { BENDS, STOPS, bendRadius } from "@/lib/route";
 import { tipKmh } from "@/lib/physics";
@@ -20,12 +21,12 @@ export function Ride({ cfg, watch = false, lines = [], lastFall = 0, onEnd, onEx
   const t = useT(), n = useN(), { lang } = useLang(); const [hud, setHud] = useState<Hud | null>(null); const [note, setNote] = useState<{ id: number; b: Bi; tone: "good" | "say" | "warn" } | null>(null); const [pause, setPause] = useState(false); const [muted, setMuted] = useState(false); const [fail, setFail] = useState(false); const [knob, setKnob] = useState(0); const endCb = useRef(onEnd); useEffect(() => { endCb.current = onEnd; });
   const setP = useCallback((p: boolean) => { paused.current = p; setPause(p); sound.current?.mute(p); }, []);
   useEffect(() => {
-    const sim = new Sim(cfg); simRef.current = sim; let raf = 0, last = 0, acc = 0, hudT = 0, ended = false, dead = false, slowN = 0, frames = 0, noteId = 0, sayT = -20, flag = !watch && lastFall > cfg.from * 250 + 20 && lastFall < cfg.to * 250 - 5 ? lastFall : 0, wasEdge = false, awake: WakeLockSentinel | null = null, scene: Scene3D | null = null; const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sim = new Sim(cfg); simRef.current = sim; const pace = new Pace(); let raf = 0, last = 0, acc = 0, hudT = 0, ended = false, dead = false, noteId = 0, sayT = -20, flag = !watch && lastFall > cfg.from * 250 + 20 && lastFall < cfg.to * 250 - 5 ? lastFall : 0, wasEdge = false, awake: WakeLockSentinel | null = null, scene: Scene3D | null = null; const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const say = (b: Bi, tone: "good" | "say" | "warn") => setNote({ id: ++noteId, b, tone });
     const cv = canvas.current!, bx = box.current!; const ro = new ResizeObserver(() => scene?.resize(bx.clientWidth, bx.clientHeight));
     const loop = (now: number) => {
-      raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now; if (paused.current || !scene) return;
-      frames++; if (frames > 20 && frames < 220 && dt > 0.03) slowN++; if (frames === 220 && slowN > 90 && scene.quality === "high") { scene.setQuality("low"); scene.resize(bx.clientWidth, bx.clientHeight); }
+      raf = requestAnimationFrame(loop); const real = (now - last) / 1000, dt = Math.min(0.1, real || 0.016); last = now; if (paused.current || !scene) return;
+      if (pace.tick(real, scene)) scene.resize(bx.clientWidth, bx.clientHeight);
       const k = keys.current, i = inp.current; const ks = (k.has("d") || k.has("arrowright") ? 1 : 0) - (k.has("a") || k.has("arrowleft") ? 1 : 0); i.steer = ks || slide.current;
       acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; sim.step(1 / 60, watch ? autopilot(sim) : { ...i, pedal: i.pedal || k.has("w") || k.has("arrowup"), brake: i.brake || k.has("s") || k.has("arrowdown") }); i.bell = false; }
       for (const e of sim.events.splice(0)) {
@@ -105,9 +106,9 @@ const simDone = (h: Hud) => h.kmh === 0 && h.dist > 5;
 export function LiveRoad({ className = "" }: { className?: string }) {
   const cv = useRef<HTMLCanvasElement>(null), bx = useRef<HTMLDivElement>(null); const [on, setOn] = useState(false);
   useEffect(() => {
-    let raf = 0, dead = false, scene: Scene3D | null = null, last = 0, seen = true, frames = 0, slow = 0; let sim = new Sim({ from: 0, to: 6, load: { kind: "shataranji", qty: 3, stacking: "low" }, help: false, jobs: false }); sim.s = 6; sim.v = 2.5; const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, dead = false, scene: Scene3D | null = null, last = 0, seen = true; const pace = new Pace(); let sim = new Sim({ from: 0, to: 6, load: { kind: "shataranji", qty: 3, stacking: "low" }, help: false, jobs: false }); sim.s = 6; sim.v = 2.5; const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ro = new ResizeObserver(() => { scene?.resize(bx.current!.clientWidth, bx.current!.clientHeight); if (still) scene?.frame(sim, 0.016, "attract"); }), io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; });
-    const loop = (now: number) => { raf = requestAnimationFrame(loop); if (!seen || document.hidden || !scene) { last = now; return; } const dt = Math.min(0.06, (now - last) / 1000 || 0.016); last = now; frames++; if (dt > 0.03) slow++; if (frames === 150 && slow > 70) { scene.setQuality("low"); scene.resize(bx.current!.clientWidth, bx.current!.clientHeight); } for (let a = dt; a > 0; a -= 1 / 60) sim.step(Math.min(a, 1 / 60), autopilot(sim)); sim.events.length = 0; if (sim.done && sim.sinceEnd > 2) { sim = new Sim(sim.cfg); sim.s = 6; } scene.frame(sim, dt, "attract"); };
+    const loop = (now: number) => { raf = requestAnimationFrame(loop); if (!seen || document.hidden || !scene) { last = now; return; } const real = (now - last) / 1000, dt = Math.min(0.06, real || 0.016); last = now; if (pace.tick(real, scene)) scene.resize(bx.current!.clientWidth, bx.current!.clientHeight); for (let a = dt; a > 0; a -= 1 / 60) sim.step(Math.min(a, 1 / 60), autopilot(sim)); sim.events.length = 0; if (sim.done && sim.sinceEnd > 2) { sim = new Sim(sim.cfg); sim.s = 6; } scene.frame(sim, dt, "attract"); };
     const start = () => import("@/lib/game/scene").then((m) => { if (dead) return; try { scene = new m.Scene3D(cv.current!, screen.width < 800 ? "low" : "high"); scene.still = still; ro.observe(bx.current!); io.observe(bx.current!); setOn(true); if (!still) raf = requestAnimationFrame(loop); } catch {} }).catch(() => {});
     const id = setTimeout(start, 120); return () => { dead = true; clearTimeout(id); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); scene?.dispose(); };
   }, []);

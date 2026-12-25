@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { LEAD, ROUTE_LEN, STOPS, STRUCTURES, centre, distToRoad, halfWidth, place } from "../route";
 import { isAnimal, type Folk, type Sim } from "./sim";
 
-export type Quality = "high" | "low";
+export type Quality = "high" | "low" | "min";
 const FIELD = -0.95;
 const rnd = (seed: number) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 type G = THREE.BufferGeometry;
@@ -99,7 +99,7 @@ export class Scene3D {
     this.sky(); this.ground(); this.road(); this.nature(); this.village(); this.air(); this.buildVan();
   }
   setQuality(q: Quality) {
-    this.quality = q; this.renderer.setPixelRatio(q === "high" ? Math.min(2, devicePixelRatio) : Math.min(1, devicePixelRatio)); this.renderer.shadowMap.enabled = q === "high"; this.sun.castShadow = q === "high";
+    this.quality = q; this.renderer.setPixelRatio(q === "high" ? Math.min(2, devicePixelRatio) : q === "low" ? Math.min(1, devicePixelRatio) : 0.6); this.renderer.shadowMap.enabled = q === "high"; this.sun.castShadow = q === "high";
     this.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m && "needsUpdate" in m) m.needsUpdate = true; });
   }
   resize(w: number, h: number) { this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.fov = w < h ? 74 : 58; this.cam.updateProjectionMatrix(); }
@@ -304,7 +304,7 @@ export class Scene3D {
     const sky = this.scene.getObjectByName("sky")!, sp = this.scene.getObjectByName("sunsprite")!; sky.position.copy(this.cam.position); sp.position.copy(this.cam.position).add(new THREE.Vector3(-0.45, 0.24, -1).normalize().multiplyScalar(340));
     this.birds.forEach((b, i) => { const a = this.t * 0.05 + i * 0.09; b.position.set(this.cam.position.x + Math.sin(a) * 45 - 10 + (i % 3) * 2, 19 + (i % 4), this.cam.position.z - 52 + i * 1.6); b.scale.set(1.5, 1 + Math.sin(this.t * 7 + i) * 1.3, 1.5); });
     this.moveAir(sim, dt);
-    const now = Math.floor(sim.s / 60); for (const c of this.chunks) c.g.visible = c.s >= now - 1 && c.s <= now + 2;
+    const now = Math.floor(sim.s / 60); for (const c of this.chunks) c.g.visible = c.s >= now - 1 && c.s <= now + (this.quality === "min" ? 1 : 2);
     this.renderer.render(this.scene, this.cam);
   }
   dispose() { this.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); const q = m.material as THREE.Material | THREE.Material[] | undefined; for (const i of Array.isArray(q) ? q : q ? [q] : []) { (i as THREE.MeshLambertMaterial).map?.dispose(); i.dispose(); } }); this.renderer.dispose(); }
