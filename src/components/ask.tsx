@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AGENTS, LIMIT_CHARS, goodsText, listen, precheck, recommend } from "@/lib/agents";
+import { AGENTS, LIMIT_CHARS, goodsText, listen, precheck, recommend, settle } from "@/lib/agents";
 import { REASON, liveExplain, liveRead } from "@/lib/live";
 import { STOPS } from "@/lib/route";
 import { useStore } from "@/lib/store";
@@ -21,6 +21,7 @@ export function Ask() {
     const f = precheck(raw); setErr(f && { en: f.en, bn: f.bn }); if (f) { ta.current?.focus(); return; } const id = ++job.current; setRec(null); setSent(null); setNote(null); setExplain(null); setStep(0); const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     let fields = listen(raw), engine: Recommendation["engine"] = "rules";
     if (s.live) { const r = await liveRead(raw); if (id !== job.current) return; if ("f" in r) { engine = "live"; const bad = [...new Set([...r.f.unsupported, ...fields.unsupported.filter((u) => u === "tobacco" || u === "motor")])]; fields = { ...r.f, unsupported: bad }; } else setNote(REASON[r.reason] ?? REASON.other); } else await wait(260);
+    fields = settle(raw, fields);
     for (const i of [1, 2, 3]) { if (id !== job.current) return; setStep(i); await wait(230); }
     if (id !== job.current) return; const out = recommend(fields, s.prefs[s.riderId] ?? null, engine); setRec(out); setPick(out.options[0]?.id ?? ""); setStep(4); setTimeout(() => box.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 60);
     if (engine === "live" && out.options.length > 1) { const x = await liveExplain(out.options, lang); if (id === job.current && x && !/[0-9০-৯]|\b(two|three|four|five|six|seven|eight|nine|ten) (min|kilo|km)/i.test(x)) setExplain(x); }

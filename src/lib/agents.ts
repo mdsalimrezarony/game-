@@ -42,6 +42,14 @@ export function listen(raw: string): Fields {
   return f;
 }
 
+/** Weights become sacks or bundles, whoever read the text. 90 kg of potatoes is two 50 kg sacks, not ninety. */
+export function settle(raw: string, f: Fields): Fields {
+  const t = toEn(raw.toLowerCase()), kg = t.match(/(\d+)\s*(kg|kilo|কেজি)/), g = { ...f, unsupported: [...f.unsupported] };
+  if (kg && +kg[1] > 0 && f.goods && f.goods !== "none" && (f.qty === null || f.qty === +kg[1])) g.qty = Math.min(99, Math.max(1, Math.ceil(+kg[1] / GOODS[f.goods].kg)));
+  if (f.goods === "none" && f.unsupported.some((u) => ["mango", "tobacco", "othergoods"].includes(u))) g.goods = null; // they named goods, so it is not an empty van
+  if (f.skill === null && /\b(difficult|challenging|exciting|hard)\b|মজার|রোমাঞ্চ|কঠিন/.test(t)) g.skill = "sure";
+  return g;
+}
 /** Keep only values the planner knows. Used on the live model's answer too. */
 export function cleanFields(x: Partial<Fields> | null | undefined): Fields {
   const n = (v: unknown, a: number, b: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(a, Math.min(b, Math.round(v))) : null);

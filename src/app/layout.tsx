@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: { default: "হামার রাস্তা (Hamar Rasta): pedal a van through rural Rangpur", template: "%s | Hamar Rasta" },
   description: "Say where the van should go, then pedal it there yourself. A 3D riding game on the earth roads of Nisbetganj, Rangpur, in Bangla and English.",
 };
+// installable: see manifest.ts
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#10342f" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

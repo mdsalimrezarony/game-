@@ -19,6 +19,6 @@ export function LangProvider({ children }: { children: ReactNode }) {
 export const useLang = () => useContext(Ctx);
 /** t("English", "বাংলা") */
 export function useT() { const { lang } = useLang(); return (en: string, bn: string) => (lang === "bn" ? bn : en); }
-export function T({ en, bn }: { en: string; bn: string }) { const { lang } = useLang(); return <>{lang === "bn" ? bn : en}</>; }
+export function T({ en, bn }: { en: ReactNode; bn: ReactNode }) { const { lang } = useLang(); return <>{lang === "bn" ? bn : en}</>; }
 export const bnDigits = (s: string | number) => String(s).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]);
 export function useN() { const { lang } = useLang(); return (n: string | number) => (lang === "bn" ? bnDigits(n) : String(n)); }
