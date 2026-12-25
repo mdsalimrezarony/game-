@@ -32,7 +32,7 @@ export function listen(raw: string): Fields {
   const q = t.match(new RegExp(`(\\d+)\\s*${unit}`)); if (q && !new RegExp(`${q[1]}\\s*(min|মিনিট|kg|কেজি)`).test(t)) f.qty = +q[1];
   if (f.qty === null && f.goods && f.goods !== "none") for (const [re, n] of NUM) if (new RegExp(`(${re.source})\\s*${unit}`).test(t)) { f.qty = n; break; }
   const hits = STOP_WORDS.map((re, i) => ({ i, at: t.search(re) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at);
-  for (const h of hits) { const before = t.slice(Math.max(0, h.at - 16), h.at), after = t.slice(h.at, h.at + 34);
+  for (const h of hits) { const before = t.slice(Math.max(0, h.at - 26), h.at), after = t.slice(h.at, h.at + 34);
     if (/\b(from|leaving|start(ing)? at)\s+(the\s+)?(\w+\s+)?$/.test(before) || /^\S+(\s\S+)?\s?(থেকে|হতে)|^\S*(থেকে|হতে)/.test(after)) f.from = f.from ?? h.i;
     else if (h.i !== f.from) f.to = f.to === null || /\b(to|at|until|till|reach)\s+(the\s+)?(\w+\s+)?$/.test(before) ? h.i : f.to; }
   if (/whole (road|route|way)|full (road|route)|all the way|পুরো (রাস্তা|পথ)/.test(t)) { f.from = f.from ?? 0; f.to = 6; }

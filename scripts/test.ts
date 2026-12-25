@@ -1,5 +1,5 @@
 import { listen, precheck, recommend, settle } from "../src/lib/agents";
-import { act, alerts, csv, exportRider, readStore, seed } from "../src/lib/logic";
+import { act, alerts, csv, exportRider, readStore, seed, nextTrip } from "../src/lib/logic";
 import type { State } from "../src/lib/types";
 let bad = 0, n = 0; const ok = (name: string, c: boolean, x: unknown = "") => { n++; console.log(c ? "PASS" : "FAIL", name, c ? "" : JSON.stringify(x)); if (!c) bad++; };
 let s: State = seed(); const statuses = new Set(s.trips.map((t) => t.status));
@@ -9,6 +9,7 @@ ok("English request is read", f.goods === "potato" && f.qty === 3 && f.from === 
 const b = listen("আলুর দুই বস্তা স্কুল পর্যন্ত নেব, হাতে ৮ মিনিট, আমি নতুন"); ok("Bangla request is read", b.goods === "potato" && b.qty === 2 && b.to === 4 && b.minutes === 8 && b.skill === "new", b);
 const b2 = listen("নদীর পাড় থেকে হাটে ৩টা শতরঞ্জির গাঁট"); ok("Bangla from and to", b2.from === 2 && b2.to === 6 && b2.qty === 3 && b2.goods === "shataranji", b2);
 ok("a grandmother who wants rugs is not a passenger", !listen("My grandmother wants two rugs taken to the school").unsupported.includes("passenger") && listen("Take my grandmother to the haat").unsupported.includes("passenger"));
+{ const bad: string[] = []; for (let i = 0; i < 6; i++) for (const L of ["en", "bn"] as const) { const x = nextTrip({ end: "left_road", endS: i * 250 + 100, help: true } as never)[L], g = settle(x, listen(x)), o = recommend(g, null); if (g.from !== i || g.to !== i + 1 || g.goods !== "shataranji" || g.qty !== 1 || g.skill !== "new" || !o.options.length) bad.push(L + i + JSON.stringify(g)); } for (const help of [true, false]) for (const L of ["en", "bn"] as const) { const x = nextTrip({ end: "arrived", endS: 1500, help } as never)[L], g = settle(x, listen(x)); if (g.from !== 0 || g.to !== 6 || g.qty !== (help ? 3 : 4) || g.skill !== "sure") bad.push(L + help + JSON.stringify(g)); } ok("the trip suggested after a ride is understood by the planner", !bad.length, bad); }
 { const k = settle("90 kg of potatoes to the market", listen("90 kg of potatoes to the market")), l = settle("My shop needs 90 kg of potatoes", { ...f, qty: 90 }); ok("90 kg is two sacks, for both readers", k.qty === 2 && l.qty === 2, [k.qty, l.qty]); }
 ok("wanting it difficult counts as a wish", recommend(settle("something fun and difficult", listen("something fun and difficult")), null).options.length === 3);
 const r = recommend(f, null); ok("three ranked options with reasons and records", r.options.length === 3 && r.options.every((o, i) => o.factors.length === 5 && o.kb.length > 1 && (!i || o.score <= r.options[i - 1].score)), r.options.map((o) => [o.id, o.score]));

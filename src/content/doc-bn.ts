@@ -1,5 +1,6 @@
 /** Bangla for the detail on the document pages, keyed by the English text. A missing key shows the English. */
 export const DOC_BN: Record<string, string> = {
+ "A next trip suggested from how the ride went": "রাইড কেমন গেল দেখে পরের ট্রিপের পরামর্শ",
  "End of a ride": "রাইডের শেষে",
  "Touch": "আঙুলে চালানো",
  "Pedal and steer together": "প্যাডেল আর ঘোরানো একসঙ্গে চলে",
@@ -443,7 +444,7 @@ export const DOC_BN: Record<string, string> = {
  "Check": "পরীক্ষা",
  "Result": "ফল",
  "Planner, store and log": "পরিকল্পনা, ভান্ডার আর খাতা",
- "38 of 38 pass": "৩৮টির ৩৮টিই ঠিক",
+ "39 of 39 pass": "৩৯টির ৩৯টিই ঠিক",
  "scripts/test.ts: normal, empty, long, private, no match, backwards, split load, send, duplicate, approve, approve twice, reject, edit, undo, export, delete, damaged storage": "scripts/test.ts: সাধারণ, খালি, লম্বা, ব্যক্তিগত, মিল নেই, উল্টো দিক, ভাগ করা বোঝা, পাঠানো, দুবার, অনুমোদন, দুবার অনুমোদন, ফেরত, বদল, ফেরানো, নামানো, মোছা, নষ্ট ভান্ডার",
  "Ride physics": "চালানোর নিয়ম",
  "13 of 13 pass": "১৩টির ১৩টিই ঠিক",

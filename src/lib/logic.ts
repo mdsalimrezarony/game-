@@ -1,3 +1,4 @@
+import { STOPS } from "./route";
 import { MAX_QTY, type Load } from "./physics";
 import type { RideResult } from "./game/sim";
 import { findRecords, goodsText, listen, recommend, scoreOption, stopName } from "./agents";
@@ -94,6 +95,12 @@ const short = (p?: Prefs) => (p ? { on: p.on, stacking: p.stacking, help: p.help
 export const END: Record<RideResult["end"], Bi> = {
   arrived: { en: "You arrived", bn: "পৌঁছে গেছ" }, left_road: { en: "A wheel went over the edge", bn: "চাকা কিনারা থেকে নেমে গেছে" }, tipped: { en: "The van tipped on a bend", bn: "বাঁকে ভ্যান উল্টে গেছে" }, hit_wall: { en: "The van hit the culvert wall", bn: "ভ্যান কালভার্টের দেয়ালে লেগেছে" }, hit_person: { en: "Too close to someone on the road", bn: "রাস্তার মানুষের বেশি কাছে চলে গেছ" }, hit_animal: { en: "Too close to an animal on the road", bn: "রাস্তার পশুর বেশি কাছে চলে গেছ" }, stopped: { en: "You stopped the ride", bn: "তুমি রাইড থামিয়েছ" },
 };
+/** What to ask for next, from how the last ride went. Written as a request the planner can read. */
+export function nextTrip(r: RideResult): Bi {
+  if (r.end === "arrived" || r.end === "stopped") return r.help ? { en: "3 shataranji bundles from the weavers' yard to the haat, without help", bn: "তাঁতিপাড়া থেকে হাটে ৩ গাঁট শতরঞ্জি, সাহায্য ছাড়া" } : { en: "4 potato sacks from the weavers' yard to the haat, without help", bn: "তাঁতিপাড়া থেকে হাটে ৪ বস্তা আলু, সাহায্য ছাড়া" };
+  const i = Math.max(0, Math.min(5, Math.floor(r.endS / 250))), a = STOPS[i], b = STOPS[i + 1];
+  return { en: `1 shataranji bundle from the ${a.en.toLowerCase()} to the ${b.en.toLowerCase()}. I fell there, so keep it easy.`, bn: `${a.bn} থেকে ${b.bn} পর্যন্ত ১ গাঁট শতরঞ্জি। ওখানে পড়ে গেছি, সহজ রাখো।` };
+}
 export const adviceFor = (r: RideResult): Bi => r.end === "tipped" ? { en: "Brake before the bend, not in it. A lower load also helps.", bn: "বাঁকের ভেতরে নয়, আগে ব্রেক করো। বোঝা নিচু রাখলেও সুবিধা।" } : r.end === "left_road" ? { en: "Look at the far edge and steer in small touches.", bn: "দূরের কিনারা দেখো, অল্প অল্প করে ঘোরাও।" } : r.end === "hit_wall" ? { en: "Line up with the middle before a culvert.", bn: "কালভার্টের আগে মাঝখানে চলে এসো।" } : r.end === "hit_person" ? { en: "Ring early. People step aside after a moment.", bn: "আগে থেকে ঘণ্টা দাও। একটু পর মানুষ সরে যায়।" } : r.end === "hit_animal" ? { en: "Animals are slow to move. Ring, then slow right down.", bn: "পশু আস্তে সরে। ঘণ্টা দিয়ে একদম আস্তে করো।" } : r.end === "arrived" ? { en: "Try it without the helping hand, or with a heavier load.", bn: "এবার সাহায্য ছাড়া বা ভারী বোঝা নিয়ে চালাও।" } : { en: "The road is still there.", bn: "রাস্তা তো আছেই।" };
 
 /* ---------- risk alerts ---------- */

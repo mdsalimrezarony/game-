@@ -27,7 +27,7 @@ export function Ask() {
     if (engine === "live" && out.options.length > 1) { const x = await liveExplain(out.options, lang); if (id === job.current && x && !/[0-9০-৯]|\b(two|three|four|five|six|seven|eight|nine|ten) (min|kilo|km)/i.test(x)) setExplain(x); }
   };
   const started = useRef(false);
-  useEffect(() => { if (started.current) return; started.current = true; const q = new URLSearchParams(location.search); if (q.get("try")) { const e = EXAMPLES[0][lang];
+  useEffect(() => { if (started.current) return; started.current = true; const q = new URLSearchParams(location.search); const ask = q.get("ask"); if (ask) { setText(ask.slice(0, 300)); ta.current?.focus(); return; } if (q.get("try")) { const e = EXAMPLES[0][lang];
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setText(e); void go(e); }
     // runs once, for the guided example

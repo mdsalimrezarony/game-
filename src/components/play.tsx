@@ -8,7 +8,7 @@ import { today, validDay } from "@/lib/day";
 import { useLang, useN, useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { EMPTY } from "@/lib/physics";
-import { chosen, adviceFor, END } from "@/lib/logic";
+import { chosen, adviceFor, nextTrip, END } from "@/lib/logic";
 import { goodsText, stopName } from "@/lib/agents";
 import type { RideConfig, RideResult } from "@/lib/game/sim";
 
@@ -42,6 +42,7 @@ export function Play() {
             <dl className="mt-3 grid max-w-md grid-cols-[1fr_auto] gap-x-6 border-y border-line py-2">{([[t("Distance", "দূরত্ব"), `${n(res.distance)} ${t("m", "মি")}`, Math.floor(res.distance / 10)], [t("Stops reached", "কটা জায়গায় পৌঁছেছ"), n(res.stops), res.stops * 50], [t("Goods delivered", "মাল পৌঁছেছে"), n(res.delivered), res.delivered * 60], [t("Gave way", "পথ ছেড়েছ"), n(res.gaveWay), res.gaveWay * 15], [t("Stops with clean wheels", "কিনারা না ছুঁয়ে"), n(res.cleanStops), res.cleanStops * 25]] as [string, string, number][]).map(([a, b, p]) => <div key={a} className="contents"><dt>{a}: <b>{b}</b></dt><dd className="text-right font-bold tabular-nums">+{n(p)}</dd></div>)}</dl>
             <p className="mt-3 max-w-md text-[.95rem]">{t("Your ride wove this rug. A band for every 250 m, diamonds where your wheels stayed off the edge.", "তোমার রাইড এই শতরঞ্জি বুনেছে। প্রতি ২৫০ মিটারে এক সারি, চাকা কিনারায় না লাগলে রুইতন নকশা।")}</p>
             <div className="mt-5 flex flex-wrap gap-3"><button autoFocus className="btn btn-main" onClick={() => (trip && trip.status === "failed" ? goTrip(trip.id) : go({ ...cfg, load: cfg.load, jobs: true, ...(trip ? { from: 0, to: 6, load: EMPTY } : {}) }, null))}>{trip?.status === "failed" ? t("Ride this trip again", "এই ট্রিপ আবার চালাও") : t("Play again", "আবার খেলো")}</button><SaveRug />{res.day && <button className="btn" onClick={() => { const u = `${location.origin}/play?day=${res.day}&beat=${Math.max(res.points, 1)}`; const done = () => setCopied(t("Link copied. Whoever opens it gets this same road.", "লিংক কপি হয়েছে। যে খুলবে সে এই একই রাস্তা পাবে।")); if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, () => setCopied(u)); else setCopied(u); }}>{t("Challenge a friend", "বন্ধুকে ডাকো")}</button>}<button className="btn" onClick={() => setMode("menu")}>{t("Change the ride", "রাইড বদলাও")}</button>{trip && <Link className="btn" href="/app">{t("Back to my trips", "আমার ট্রিপে ফেরো")}</Link>}</div>{copied && <p className="mt-2 break-all font-semibold" role="status">{copied}</p>}
+            {res.end !== "stopped" && !res.day && <div className="mt-6 max-w-md border-l-[6px] border-mustard bg-white p-4"><h2 className="!text-xl">{t("A next trip that fits this ride", "এই রাইডের পর মানানসই ট্রিপ")}</h2><p className="mt-1">“{nextTrip(res)[lang]}”</p><Link className="btn mt-3" href={`/app?ask=${encodeURIComponent(nextTrip(res)[lang])}`}>{t("Ask for this trip", "এই ট্রিপটা চাও")}</Link></div>}
             <FallChart r={res} />
           </div>
         </div>
