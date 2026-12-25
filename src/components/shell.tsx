@@ -45,7 +45,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </nav>
           <Offline />
           <Bell />
-          <button className="min-h-11 min-w-11 rounded px-2 font-semibold hover:bg-white/10" onClick={() => setLang(lang === "en" ? "bn" : "en")} aria-label={lang === "en" ? "বাংলায় দেখো" : "Switch to English"}>{lang === "en" ? "বাংলা" : "EN"}</button>
+          <button className="min-h-11 min-w-11 rounded px-2 font-semibold hover:bg-white/10" onClick={() => setLang(lang === "en" ? "bn" : "en")} aria-label={lang === "en" ? "বাংলায় দেখো" : "Switch to English"}>{lang === "en" ? "বাংলা" : "English"}</button>
           <div ref={box} className="relative">
             <button className="min-h-11 rounded px-3 font-semibold hover:bg-white/10" aria-expanded={open} aria-controls="more" onClick={() => setOpen(!open)}>{t("Menu", "মেনু")}</button>
             {open && (

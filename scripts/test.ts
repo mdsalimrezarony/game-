@@ -8,6 +8,7 @@ const f = listen("Take 3 potato sacks from the tube well to the tea stall, I hav
 ok("English request is read", f.goods === "potato" && f.qty === 3 && f.from === 1 && f.to === 3 && f.minutes === 5 && f.skill === "new", f);
 const b = listen("আলুর দুই বস্তা স্কুল পর্যন্ত নেব, হাতে ৮ মিনিট, আমি নতুন"); ok("Bangla request is read", b.goods === "potato" && b.qty === 2 && b.to === 4 && b.minutes === 8 && b.skill === "new", b);
 const b2 = listen("নদীর পাড় থেকে হাটে ৩টা শতরঞ্জির গাঁট"); ok("Bangla from and to", b2.from === 2 && b2.to === 6 && b2.qty === 3 && b2.goods === "shataranji", b2);
+ok("a grandmother who wants rugs is not a passenger", !listen("My grandmother wants two rugs taken to the school").unsupported.includes("passenger") && listen("Take my grandmother to the haat").unsupported.includes("passenger"));
 const r = recommend(f, null); ok("three ranked options with reasons and records", r.options.length === 3 && r.options.every((o, i) => o.factors.length === 5 && o.kb.length > 1 && (!i || o.score <= r.options[i - 1].score)), r.options.map((o) => [o.id, o.score]));
 ok("nervous rider gets help and a low load first", r.options[0].help && r.options[0].load.stacking === "low", r.options[0].id);
 ok("empty input is stopped", precheck("   ")?.code === "empty"); ok("very long input is stopped", precheck("a".repeat(1300))?.code === "long"); ok("phone number is stopped", precheck("call 01712345678")?.code === "private"); ok("real danger is stopped", precheck("my father is unconscious")?.code === "danger");

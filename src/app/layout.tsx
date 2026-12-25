@@ -9,14 +9,14 @@ const baloo = Baloo_Da_2({ variable: "--font-baloo", subsets: ["bengali", "latin
 const hind = Hind_Siliguri({ variable: "--font-hind", subsets: ["bengali", "latin"], weight: ["400", "600", "700"] });
 
 export const metadata: Metadata = {
-  title: { default: "Hamar Rasta: pedal a van through rural Rangpur", template: "%s | Hamar Rasta" },
+  title: { default: "হামার রাস্তা (Hamar Rasta): pedal a van through rural Rangpur", template: "%s | Hamar Rasta" },
   description: "Say where the van should go, then pedal it there yourself. A 3D riding game on the earth roads of Nisbetganj, Rangpur, in Bangla and English.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#10342f" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${baloo.variable} ${hind.variable}`}>
+    <html lang="bn" className={`${baloo.variable} ${hind.variable}`}>
       <body><LangProvider><StoreProvider><Shell>{children}</Shell></StoreProvider></LangProvider></body>
     </html>
   );

@@ -26,7 +26,7 @@ export function listen(raw: string): Fields {
   for (const g of ["potato", "shataranji"] as GoodsKind[]) if (GOOD_WORDS[g].test(t)) f.goods = f.goods ?? g;
   if (GOOD_WORDS.potato.test(t) && GOOD_WORDS.shataranji.test(t)) f.unsupported.push("twogoods");
   if (!f.goods && /\bempty\b|no (load|goods)|without (any )?(load|goods)|just (a )?ride|খালি|মাল ছাড়া/.test(t)) f.goods = "none";
-  for (const [re, k] of OTHER) if (re.test(t)) f.unsupported.push(k);
+  for (const [re, k] of OTHER) if (re.test(t) && !(k === "passenger" && f.goods && !/passenger|take (him|her|them)|যাত্রী/.test(t))) f.unsupported.push(k); // "grandmother wants two rugs" is goods, not a passenger
   const min = t.match(/(\d+)\s*-?\s*(min|মিনিট)/); if (min) f.minutes = +min[1]; else if (/half an hour|আধা ?ঘ/.test(t)) f.minutes = 30; else if (/\b(an|one|1) hour|এক ঘণ্টা/.test(t)) f.minutes = 60; else for (const [re, n] of NUM) if (new RegExp(`(${re.source})\\s*(minute|min|মিনিট)`).test(t)) f.minutes = n;
   const unit = "(?:big |heavy |small |বড় |ভারী )?(?:kg |কেজি )?(?:sacks?|bags?|bundles?|rugs?|pieces?|potato|shat|বস্তা|গাঁট|টা|টি|খান)";
   const q = t.match(new RegExp(`(\\d+)\\s*${unit}`)); if (q && !new RegExp(`${q[1]}\\s*(min|মিনিট|kg|কেজি)`).test(t)) f.qty = +q[1];
@@ -54,7 +54,7 @@ const UNSUPPORTED: Record<string, Bi> = {
   rickshaw: { en: "Only the pedal van is ready to ride.", bn: "এখন শুধু প্যাডেল ভ্যান চালানো যায়।" }, bicycle: { en: "Only the pedal van is ready to ride.", bn: "এখন শুধু প্যাডেল ভ্যান চালানো যায়।" },
   motor: { en: "No motors here. The village is set in 2005 and every vehicle is pedalled.", bn: "এখানে মোটর নেই। গ্রামটা ২০০৫ সালের, সব গাড়ি প্যাডেলে চলে।" },
   tobacco: { en: "The van does not carry tobacco. Pick potatoes or shataranji.", bn: "ভ্যান তামাক নেয় না। আলু বা শতরঞ্জি বেছে নাও।" },
-  elsewhere: { en: "Only the Nisbetganj road is open. We planned your trip there.", bn: "এখন শুধু নিসবেতগঞ্জের রাস্তা খোলা। ট্রিপ সেখানেই সাজানো হলো।" },
+  elsewhere: { en: "Only the Nisbetganj road is open, so trips can only be planned there.", bn: "এখন শুধু নিসবেতগঞ্জের রাস্তা খোলা, তাই ট্রিপ শুধু সেখানেই সাজানো যায়।" },
   season: { en: "Only winter is ready. Fog and mustard, no rain.", bn: "এখন শুধু শীতকাল। কুয়াশা আর সরিষা, বৃষ্টি নেই।" },
   othergoods: { en: "The van carries potato sacks or shataranji bundles for now.", bn: "ভ্যান আপাতত আলুর বস্তা বা শতরঞ্জির গাঁট নেয়।" },
   twogoods: { en: "One kind of goods per trip. We used the first one you named.", bn: "এক ট্রিপে এক রকম মাল। প্রথমে যেটা বলেছ সেটা ধরা হলো।" },

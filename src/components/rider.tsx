@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
+import { useSay } from "@/lib/say";
 import { useLang, useN, useT } from "@/lib/i18n";
 import { chosen, END, newPrefs, STATUS, userName } from "@/lib/logic";
 import { goodsText, stopName } from "@/lib/agents";
@@ -44,12 +45,12 @@ function OwnButton() {
   </>;
 }
 function Trips() {
-  const st = useStore(), s = st.s!, t = useT(), n = useN(), { lang } = useLang(), when = useWhen(); const [q, setQ] = useState(""), [f, setF] = useState<TripStatus | "all">("all"); const mine = s.trips.filter((x) => x.riderId === s.riderId);
+  const st = useStore(), s = st.s!, t = useT(), n = useN(), { lang } = useLang(), when = useWhen(), say = useSay(); const [q, setQ] = useState(""), [f, setF] = useState<TripStatus | "all">("all"); const mine = s.trips.filter((x) => x.riderId === s.riderId);
   const list = mine.filter((x) => { const o = chosen(x); return (f === "all" || x.status === f) && (!q.trim() || `${x.id} ${x.text} ${o ? goodsText(o.load, "en") + goodsText(o.load, "bn") + stopName(o.to).en + stopName(o.to).bn : ""}`.toLowerCase().includes(q.trim().toLowerCase())); });
   if (!mine.length) return <Empty text={t("No trips yet. Say what the van should do and your first one will land here.", "এখনও ট্রিপ নেই। ভ্যান কী করবে বলো, প্রথমটা এখানে আসবে।")} />;
   return <div className="mt-5"><div className="flex flex-wrap gap-3"><div className="min-w-0 flex-1 basis-56"><label htmlFor="tq" className="font-bold">{t("Search my trips", "আমার ট্রিপে খোঁজো")}</label><input id="tq" className="field" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("potato, haat, T-106…", "আলু, হাট, T-106…")} /></div><div><label htmlFor="tf" className="font-bold">{t("Show", "দেখাও")}</label><select id="tf" className="field" value={f} onChange={(e) => setF(e.target.value as TripStatus)}><option value="all">{t("All", "সব")}</option>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v[lang]}</option>)}</select></div></div>
     {!list.length && <p className="mt-5">{t("No trip matches that. Try fewer words or choose All.", "এমন ট্রিপ নেই। কম শব্দ দাও বা সব বেছে নাও।")}</p>}
-    <ul className="mt-4 grid gap-3">{list.map((x) => { const o = chosen(x), last = x.approvals.at(-1); return <li key={x.id} className="panel grid gap-3 p-4 sm:grid-cols-[1fr_auto] sm:items-center"><div><div className="flex flex-wrap items-center gap-2"><span className="font-bold">{n(x.id)}</span><Status s={x.status} /><span className="text-sm text-[#4b5f59]">{when(x.updatedAt)}</span></div><p className="display mt-1 text-lg font-bold">{o ? `${goodsText(o.load, lang)}, ${stopName(o.from)[lang]} → ${stopName(o.to)[lang]}` : x.text}</p>{last && <p className="text-[.95rem]">{t("Keeper", "রক্ষক")}: {last.why}</p>}</div>
+    <ul className="mt-4 grid gap-3">{list.map((x) => { const o = chosen(x), last = x.approvals.at(-1); return <li key={x.id} className="panel grid gap-3 p-4 sm:grid-cols-[1fr_auto] sm:items-center"><div><div className="flex flex-wrap items-center gap-2"><span className="font-bold">{n(x.id)}</span><Status s={x.status} /><span className="text-sm text-[#4b5f59]">{when(x.updatedAt)}</span></div><p className="display mt-1 text-lg font-bold">{o ? `${goodsText(o.load, lang)}, ${stopName(o.from)[lang]} → ${stopName(o.to)[lang]}` : say(x.text)}</p>{last && <p className="text-[.95rem]">{t("Keeper", "রক্ষক")}: {say(last.why)}</p>}</div>
       <div className="flex flex-wrap gap-2">{(x.status === "approved" || x.status === "failed") && <Link className="btn btn-main" href={`/play?trip=${x.id}`}>{x.status === "failed" ? t("Ride again", "আবার চালাও") : t("Ride", "চালাও")}</Link>}{(x.status === "requested" || x.status === "approved") && <button className="btn" onClick={() => st.do({ t: "cancel", id: x.id }, false, x.status === "requested" ? { t: "ask", id: x.id } : undefined)}>{t("Cancel", "বাতিল")}</button>}{(x.status === "rejected" || x.status === "cancelled") && o && <button className="btn" onClick={() => st.do({ t: "ask", id: x.id })}>{t("Ask again", "আবার চাও")}</button>}</div></li>; })}</ul></div>;
 }
 function Rugs() {

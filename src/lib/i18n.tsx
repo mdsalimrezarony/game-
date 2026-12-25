@@ -2,14 +2,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Lang = "en" | "bn";
-const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: "en", setLang: () => {} });
+const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: "bn", setLang: () => {} });
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, set] = useState<Lang>("en");
+  const [lang, set] = useState<Lang>("bn");
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (localStorage.getItem("hr-lang") === "bn") set("bn");
+      if (localStorage.getItem("hr-lang") === "en") set("en");
     } catch {}
   }, []);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
