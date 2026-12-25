@@ -1,16 +1,18 @@
 import { EMPTY, MAX_QTY, VAN, cgHeight, loadKg, tipLimit, type GoodsKind, type Load, type Stacking } from "../physics";
+import { rng } from "../day";
 import { ROUTE_LEN, STOPS, STOP_GAP, STRUCTURES, curvature, halfWidth, structureAt } from "../route";
 
 export const POINTS = { per10m: 1, stop: 50, goods: 60, giveWay: 15, clean: 25 };
 export type EndReason = "arrived" | "left_road" | "tipped" | "hit_wall" | "hit_person" | "hit_animal" | "stopped";
 export interface Input { steer: number; pedal: boolean; brake: boolean; bell: boolean }
-export interface RideConfig { from: number; to: number; load: Load; help: boolean; jobs: boolean }
+export interface RideConfig { from: number; to: number; load: Load; help: boolean; jobs: boolean; day?: string }
+export interface TracePoint { kmh: number; lim: number; room: number }
 export interface Job { id: string; kind: GoodsKind; qty: number; stacking: Stacking; pickS: number; drop: number; state: "waiting" | "on" | "done" }
 export type FolkKind = "farmer" | "child" | "woman" | "cow" | "goat" | "duck" | "cart";
 export interface Folk { id: number; kind: FolkKind; s: number; d: number; vs: number; r: number; home: number; phase: number; aside: number; warned: boolean; slowed: boolean; passed: boolean; col: number }
 export interface SegmentLog { clean: boolean; gaveWay: number; goods: number; reached: boolean }
 export type SimEvent = { k: "stop"; i: number; pts: number; clean: boolean } | { k: "giveway" | "goods" | "loaded" | "bell" | "end" | "tired" | "bump"; pts?: number; kind?: GoodsKind };
-export interface RideResult { distance: number; points: number; end: EndReason; endS: number; seconds: number; stops: number; delivered: number; gaveWay: number; cleanStops: number; segments: SegmentLog[]; help: boolean; from: number; to: number }
+export interface RideResult { distance: number; points: number; end: EndReason; endS: number; seconds: number; stops: number; delivered: number; gaveWay: number; cleanStops: number; segments: SegmentLog[]; help: boolean; from: number; to: number; day?: string; trace?: TracePoint[] }
 
 const TOP = VAN.topKmh / 3.6;
 const ANIMAL: FolkKind[] = ["cow", "goat", "duck"];
@@ -28,7 +30,7 @@ export class Sim {
   s: number; d = 0; eps = 0; v = 0; delta = 0; lift = 0; stamina = 1; time = 0; crank = 0; steerIn = 0;
   points = 0; startS: number; endS: number; done: EndReason | null = null; sinceEnd = 0; side = 1;
   jobs: Job[]; folk: Folk[]; carried: Load; segments: SegmentLog[] = []; events: SimEvent[] = [];
-  ratio = 0; over = -1; dwell = 0; bellT = -9; tired = false; near: "load" | "drop" | null = null; private metres = 0; delivered = 0; gaveWay = 0; cleanStops = 0; stopsReached = 0;
+  ratio = 0; over = -1; dwell = 0; bellT = -9; tired = false; near: "load" | "drop" | null = null; private metres = 0; trace: TracePoint[] = []; private traceT = 0; delivered = 0; gaveWay = 0; cleanStops = 0; stopsReached = 0;
 
   constructor(public cfg: RideConfig) {
     this.startS = cfg.from * STOP_GAP; this.endS = Math.min(ROUTE_LEN, cfg.to * STOP_GAP); this.s = this.startS;
@@ -40,6 +42,11 @@ export class Sim {
       { id: "g4", kind: "shataranji", qty: 3, stacking: "low", pickS: 1268, drop: 6, state: "waiting" },
     ] : [];
     this.folk = FOLK.filter((f) => f[1] > this.startS + 12 && f[1] < this.endS + 25).map(([kind, s, d, vs], id) => ({ id, kind, s, d, vs, home: d, r: RADIUS[kind], phase: id * 1.7, aside: 0, warned: false, slowed: false, passed: false, col: id % 6 }));
+    if (cfg.day) { // move the day's people, animals and goods, the same way for everyone
+      const r = rng(cfg.day);
+      for (const f of this.folk) { f.s += (r() - 0.5) * 44; if (r() < 0.5) { f.home = -f.home; f.d = f.home; } f.col = Math.floor(r() * 6); }
+      for (const j of this.jobs) { j.pickS += (r() - 0.5) * 50; j.kind = r() < 0.5 ? "potato" : "shataranji"; j.qty = 1 + Math.floor(r() * 3); }
+    }
     this.segments.push({ clean: true, gaveWay: 0, goods: 0, reached: false });
   }
   loads(): Load[] { return [this.carried, ...this.jobs.filter((j) => j.state === "on").map((j) => ({ kind: j.kind, qty: j.qty, stacking: j.stacking }))]; }
@@ -84,6 +91,7 @@ export class Sim {
     const lat = (this.v * this.v * Math.tan(this.delta)) / VAN.wheelbase;
     const rough = this.s > 500 ? 0.06 * Math.sin(this.s * 2.3) * Math.sin(this.s * 0.71) * (this.v / TOP) : 0;
     this.ratio = Math.abs(lat) / limit + (Math.abs(lat) > 0.5 ? rough : 0);
+    this.traceT += dt; if (this.traceT >= 0.2) { this.traceT = 0; const bend = Math.abs(Math.tan(this.delta)) / VAN.wheelbase; this.trace.push({ kmh: this.kmh, lim: Math.min(40, 3.6 * Math.sqrt(limit / Math.max(0.005, bend))), room: Math.round(-this.over * 100) }); if (this.trace.length > 31) this.trace.shift(); }
     if (this.ratio > 1) { this.side = lat > 0 ? -1 : 1; this.lift += dt * (1.8 + 14 * (this.ratio - 1)); } else this.lift = Math.max(0, this.lift - dt * 3 * (1.1 - this.ratio));
     if (this.lift >= 1) return this.finish("tipped");
     this.edges(dt); if (this.done) return;
@@ -158,7 +166,7 @@ export class Sim {
     if (this.dwell > 0.7) { this.dwell = 0; if (pick) { pick.state = "on"; this.events.push({ k: "loaded", kind: pick.kind }); } else if (drop) { drop.state = "done"; this.give(drop); } }
   }
   result(): RideResult {
-    return { distance: Math.round(Math.min(this.distance, this.endS - this.startS)), points: this.points, end: this.done ?? "stopped", endS: Math.round(this.s), seconds: Math.round(this.time - this.sinceEnd), stops: this.stopsReached, delivered: this.delivered, gaveWay: this.gaveWay, cleanStops: this.cleanStops, segments: this.segments, help: this.cfg.help, from: this.cfg.from, to: this.cfg.to };
+    return { distance: Math.round(Math.min(this.distance, this.endS - this.startS)), points: this.points, end: this.done ?? "stopped", endS: Math.round(this.s), seconds: Math.round(this.time - this.sinceEnd), stops: this.stopsReached, delivered: this.delivered, gaveWay: this.gaveWay, cleanStops: this.cleanStops, segments: this.segments, help: this.cfg.help, from: this.cfg.from, to: this.cfg.to, day: this.cfg.day, trace: this.trace };
   }
 }
 /** A careful rider, used on the home page and in the tests. */
