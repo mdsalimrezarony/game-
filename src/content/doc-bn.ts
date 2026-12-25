@@ -1,5 +1,8 @@
 /** Bangla for the detail on the document pages, keyed by the English text. A missing key shows the English. */
 export const DOC_BN: Record<string, string> = {
+ "Tipping in the live game": "চালু খেলায় উল্টানো",
+ "Four tall sacks go over in a sharp turn": "উঁচু করে চার বস্তা, জোরে ঘুরলে উল্টে যায়",
+ "Villagers lift the van, the trip changes to did not arrive, the log gives the reason": "গ্রামের মানুষ ভ্যান তোলে, ট্রিপ হয় “পৌঁছায়নি”, খাতায় কারণ লেখা থাকে",
  "No graphics chip at all": "গ্রাফিক্স চিপ ছাড়াই",
  "3 frames a second, 9 after the game lowers its own quality": "সেকেন্ডে ৩ ফ্রেম, খেলা নিজে মান কমালে ৯",
  "Harsher than any phone, and too slow to enjoy. It shows the three quality steps work within seconds": "যেকোনো ফোনের চেয়ে কঠিন অবস্থা, খেলার জন্য বেশি ধীর। তবে মানের তিন ধাপ যে কয়েক সেকেন্ডেই কাজ করে তা দেখা যায়",
