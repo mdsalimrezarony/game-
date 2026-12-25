@@ -1,5 +1,8 @@
 /** Bangla for the detail on the document pages, keyed by the English text. A missing key shows the English. */
 export const DOC_BN: Record<string, string> = {
+ "Keyboard only": "শুধু কিবোর্ড",
+ "Ask, send, approve, ride and pause all work": "চাওয়া, পাঠানো, অনুমোদন, চালানো, থামানো সব চলে",
+ "Reduced motion on, focus outline visible at every step": "কম নড়াচড়ার সেটিং চালু রেখে, প্রতি ধাপে দাগ দেখা যায়",
  "Tipping in the live game": "চালু খেলায় উল্টানো",
  "Four tall sacks go over in a sharp turn": "উঁচু করে চার বস্তা, জোরে ঘুরলে উল্টে যায়",
  "Villagers lift the van, the trip changes to did not arrive, the log gives the reason": "গ্রামের মানুষ ভ্যান তোলে, ট্রিপ হয় “পৌঁছায়নি”, খাতায় কারণ লেখা থাকে",
