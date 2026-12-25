@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Sim, autopilot, type Input, type RideConfig, type RideResult, type SegmentLog } from "@/lib/game/sim";
+import { Sim, autopilot, isAnimal, type Input, type RideConfig, type RideResult, type SegmentLog } from "@/lib/game/sim";
 import type { Scene3D } from "@/lib/game/scene";
 import { RideSound } from "@/lib/game/audio";
 import { BENDS, STOPS, bendRadius } from "@/lib/route";
@@ -8,11 +8,11 @@ import { tipKmh } from "@/lib/physics";
 import { useLang, useN, useT } from "@/lib/i18n";
 import type { Bi } from "@/lib/types";
 
-interface Hud { kmh: number; tip: number | null; bend: { dir: number; gap: number } | null; ratio: number; breath: number; points: number; dist: number; segs: SegmentLog[]; near: "load" | "drop" | null; edge: boolean; kg: number; tired: boolean; nextStop: number }
+interface Hud { kmh: number; tip: number | null; bend: { dir: number; gap: number } | null; ratio: number; breath: number; points: number; dist: number; segs: SegmentLog[]; near: "load" | "drop" | null; edge: boolean; kg: number; tired: boolean; nextStop: number; ahead: "person" | "animal" | null }
 const readHud = (s: Sim): Hud => {
   const b = BENDS.find((q) => q.s + q.len * 0.6 > s.s && q.s - s.s < 45 && bendRadius(q) < 20);
   const n = STOPS.find((q) => q.s > s.s);
-  return { kmh: s.kmh, tip: b ? tipKmh(s.h, bendRadius(b)) : null, bend: b ? { dir: Math.sign(b.deg), gap: Math.max(0, b.s - s.s) } : null, ratio: s.ratio, breath: s.stamina, points: s.points, dist: s.distance, segs: s.segments.map((x) => ({ ...x })), near: s.near, edge: s.over > -0.1, kg: s.kg, tired: s.tired, nextStop: n ? n.s - s.s : 0 };
+  return { kmh: s.kmh, tip: b ? tipKmh(s.h, bendRadius(b)) : null, bend: b ? { dir: Math.sign(b.deg), gap: Math.max(0, b.s - s.s) } : null, ratio: s.ratio, breath: s.stamina, points: s.points, dist: s.distance, segs: s.segments.map((x) => ({ ...x })), near: s.near, edge: s.over > -0.1, kg: s.kg, tired: s.tired, nextStop: n ? n.s - s.s : 0, ahead: (() => { const f = s.folk.find((q) => !q.passed && !q.warned && q.s - s.s > 1 && q.s - s.s < 24); return f ? (isAnimal(f.kind) ? "animal" : "person") : null; })() };
 };
 
 export function Ride({ cfg, watch = false, lines = [], onEnd, onExit }: { cfg: RideConfig; watch?: boolean; lines?: string[]; onEnd: (r: RideResult) => void; onExit: () => void }) {
@@ -73,6 +73,7 @@ export function Ride({ cfg, watch = false, lines = [], onEnd, onExit }: { cfg: R
           </div>
         )}
         {note && !pause && <div key={note.id} className={`pop absolute left-1/2 top-[31%] w-max max-w-[86vw] -translate-x-1/2 rounded-md px-4 py-2 text-center text-lg font-bold ${note.tone === "good" ? "bg-white text-ink" : note.tone === "say" ? "border-2 border-ink bg-white text-ink" : "bg-ink text-white"}`} role="status">{lang === "bn" ? n(note.b.bn) : note.b.en}</div>}
+        {h.ahead && !h.near && !watch && !pause && <p className="absolute bottom-[214px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border-2 border-ink bg-white px-4 py-2 font-bold text-ink md:bottom-32">{h.ahead === "animal" ? t("Animal ahead. Ring and slow down", "সামনে পশু। ঘণ্টা দাও, আস্তে চলো") : t("Someone ahead. Ring the bell", "সামনে মানুষ। ঘণ্টা দাও")}<span className="hidden md:inline"> ({t("Space", "Space")})</span></p>}
         {h.near && !pause && <p className="absolute bottom-[214px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-white px-4 py-2 font-bold text-ink md:bottom-32">{h.near === "load" ? t("Goods here. Slow right down to load.", "এখানে মাল আছে। তুলতে একদম আস্তে করো।") : t("Slow right down to unload.", "নামাতে একদম আস্তে করো।")}</p>}
         <div className="absolute bottom-[148px] left-2 right-2 flex items-end justify-between gap-2 md:bottom-4 md:left-4 md:right-4">
           <div className="flex items-center gap-3 rounded-md bg-pond/85 px-3 py-1.5 text-white">

@@ -82,8 +82,8 @@ export function scoreOption(o: { from: number; to: number; load: Load; help: boo
   const loads = [o.load], h = cgHeight(loads), tb = tightest(o.from, o.to), tightR = tb?.r ?? 30, safe = tipKmh(h, tightR), seconds = rideSeconds(o.from, o.to, loads) * o.trips;
   const asked = f.goods && f.goods !== "none" ? Math.min(f.qty ?? 2, MAX_QTY * 3) : 0, carried = o.load.qty * o.trips;
   const carry = f.goods === null ? 70 : f.goods === "none" ? (o.load.qty ? 30 : 100) : Math.round(100 * Math.min(1, carried / Math.max(1, asked)) - (carried > asked ? 15 : 0) - (o.trips > 1 && asked <= MAX_QTY ? 30 : 0));
-  const place = (f.from === null || f.from === o.from ? 50 : 10) + (f.to === null || f.to === o.to ? 50 : 10);
-  const mins = seconds / 60, time = f.minutes ? Math.max(0, Math.round(100 - (Math.max(0, mins - f.minutes) * 45 + Math.max(0, f.minutes - mins) * 9))) : Math.round(Math.max(30, 100 - mins * 4));
+  const place = (f.from === o.from ? 50 : f.from === null ? (o.from === 0 ? 50 : 40) : 10) + (f.to === null || f.to === o.to ? 50 : 10);
+  const mins = seconds / 60, time = f.minutes ? Math.max(0, Math.round(100 - (Math.max(0, mins - f.minutes) * 45 + Math.max(0, f.minutes - mins) * 9))) : Math.round(Math.max(30, 100 - Math.abs(mins - 4) * 11));
   const steady = Math.round(Math.max(0, Math.min(100, (safe / 15) * 100 - 8))), nervous = f.skill === "new" || f.pace === "careful";
   const handy = nervous ? (o.help ? 100 : 25) : f.skill === "sure" ? (o.help ? 40 : 100) : o.help ? 80 : 70;
   const factors: Factor[] = [

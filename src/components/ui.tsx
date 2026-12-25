@@ -28,7 +28,7 @@ export function RouteMap({ from, to, marks = [], small }: { from?: number; to?: 
       <path d={line(a * 250, b * 250)} stroke="#a81f2b" strokeWidth={small ? 9 : 7} fill="none" strokeLinejoin="round" />
       {!small && STRUCTURES.map((q) => { const p = map(q.s + 4); return <rect key={q.s} x={p.x - 4} y={p.y - 8} width="8" height="16" fill="#14231f" />; })}
       {marks.map((m, i) => { const p = map(m.s); return <g key={i} transform={`translate(${p.x} ${p.y})`}><circle r="9" fill={m.kind === "tipped" ? "#a81f2b" : "#1f4a86"} opacity=".8" stroke="#fff" /></g>; })}
-      {STOPS.map((q) => { const p = map(q.s), on = q.i >= a && q.i <= b, up = q.i % 2 === 0; return <g key={q.i}><path d={`M${p.x} ${p.y - 10}l10 10-10 10-10-10Z`} fill={on ? "#f2b90f" : "#fff"} stroke="#14231f" strokeWidth="2.5" />{!small && <text x={Math.max(48, Math.min(752, p.x))} y={up ? 18 : 152} textAnchor="middle" fontSize="17" fontWeight="600" fill="#14231f">{n(q[lang])}</text>}</g>; })}
+      {STOPS.map((q) => { const p = map(q.s), on = q.i >= a && q.i <= b, up = q.i % 2 === 0; return <g key={q.i}><path d={`M${p.x} ${p.y - 10}l10 10-10 10-10-10Z`} fill={on ? "#f2b90f" : "#fff"} stroke="#14231f" strokeWidth="2.5" />{!small && <text x={Math.max(62, Math.min(744, p.x))} y={up ? 18 : 152} textAnchor="middle" fontSize="17" fontWeight="600" fill="#14231f">{n(q[lang])}</text>}</g>; })}
     </svg>
   );
 }
