@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useLang, useT } from "@/lib/i18n";
 import { LiveRoad } from "./ride";
 import { Rug } from "./rug";
+import { StopTour } from "./stops";
 import { Lab } from "./lab";
 import { RouteMap } from "./ui";
 import { MORE } from "./shell";
@@ -43,7 +44,7 @@ export function Home() {
         <div><p className="display text-6xl font-extrabold text-pond">{t("100,000+", "১ লাখ+")}</p><p className="mt-1">{t("plays in two days for Baper Rasta, a Dhaka street game scored by damage. People do want games about here.", "বার খেলা হয়েছে দুই দিনে, ঢাকার রাস্তার গেম বাপের রাস্তা। সেখানে ক্ষতি করলে পয়েন্ট। নিজের জায়গার গেম মানুষ চায়।")} {src("https://www.dhakatribune.com/feature/423646/baper-rasta-a-game-that-mirrors-dhaka%E2%80%99s-road", t("Source", "সূত্র"))}</p></div>
       </div></section>
 
-    <section className="wrap pt-14"><h2>{t("The road, start to finish", "রাস্তা, শুরু থেকে শেষ")}</h2><div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={t("Road map", "রাস্তার মানচিত্র")}><div className="min-w-[640px]"><RouteMap /></div></div><p className="mt-1 max-w-[70ch]">{t("1.5 km, six stops, 23 bends. The first are wide. The one at 1,320 m turns on a five-metre radius. Black marks are two culverts and a bamboo bridge.", "১.৫ কিমি, ছয়টি থামা, ২৩টি বাঁক। প্রথমগুলো চওড়া। ১৩২০ মিটারের বাঁকের ব্যাসার্ধ পাঁচ মিটার। কালো দাগ দুটো কালভার্ট আর একটা বাঁশের সাঁকো।")}</p></section>
+    <section className="wrap pt-14"><h2>{t("The road, start to finish", "রাস্তা, শুরু থেকে শেষ")}</h2><p className="mt-1 max-w-[70ch]">{t("1.5 km, six stops, 23 bends. The first are wide. The one at 1,320 m turns on a five-metre radius. On the way: two culverts and a bamboo bridge.", "১.৫ কিমি, ছয়টি থামা, ২৩টি বাঁক। প্রথমগুলো চওড়া। ১৩২০ মিটারের বাঁকের ব্যাসার্ধ পাঁচ মিটার। পথে দুটো কালভার্ট আর একটা বাঁশের সাঁকো।")}</p><StopTour /></section>
 
     <section className="wrap pt-14"><h2>{t("Everything on this site", "এই সাইটে যা আছে")}</h2><div className="mt-4 grid gap-8 sm:grid-cols-2 lg:grid-cols-4"><div><p className="font-bold">{t("Play", "খেলা")}</p>{[["/play", "Ride", "চালাও"], ["/app", "Plan a trip", "ট্রিপ সাজাও"], ["/admin", "Stand desk", "স্ট্যান্ড ডেস্ক"]].map(([h, a, b]) => <Link key={h} href={h} className="flex min-h-11 items-center border-b border-line text-lg text-indigo hover:bg-white">{t(a, b)}</Link>)}</div>{MORE.map(([en, bn, links]) => <div key={en}><p className="font-bold">{t(en, bn)}</p>{links.map(([h, a, b]) => <Link key={h} href={h} className="flex min-h-11 items-center border-b border-line text-lg text-indigo hover:bg-white">{t(a, b)}</Link>)}</div>)}</div></section>
   </>;

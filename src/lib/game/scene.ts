@@ -224,8 +224,8 @@ export class Scene3D {
     for (const st of STOPS) {
       const p = place(st.s, halfWidth(st.s, -1) * -1 - 0.45), c = document.createElement("canvas"); c.width = 256; c.height = 160; const x = c.getContext("2d")!; x.fillStyle = "#f2b90f"; x.fillRect(0, 0, 256, 160); x.fillStyle = "#a81f2b"; for (let i = 0; i < 8; i++) for (const y of [0, 142]) { x.beginPath(); x.moveTo(i * 32 + 16, y); x.lineTo(i * 32 + 32, y + 9); x.lineTo(i * 32 + 16, y + 18); x.lineTo(i * 32, y + 9); x.fill(); }
       x.fillStyle = "#14231f"; x.textAlign = "center"; const fam = getComputedStyle(document.documentElement).getPropertyValue("--font-baloo") || "sans-serif"; x.font = `800 40px ${fam}`; x.fillText(st.bn, 128, 72, 240); x.font = `700 34px ${fam}`; x.fillText(String(st.s).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]) + " মি", 128, 118);
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const b = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.78, 0.05), [0, 1, 2, 3, 4, 5].map((i) => (i > 3 ? new THREE.MeshLambertMaterial({ map: t }) : new THREE.MeshLambertMaterial({ color: 0x7a4e2f })))); b.position.set(p.x, 1.95, p.z); b.rotation.y = -p.th; b.castShadow = true; this.chunk(st.s).add(b);
-      this.add(this.cached("pole", () => part(cyl(0.05, 0.06, 3.4, 6), 0xa8934f, [0, 0.75, 0])), st.s, p.x, -0.1, p.z + 0.05, 0);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const b = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.78, 0.05), [0, 1, 2, 3, 4, 5].map((i) => (i > 3 ? new THREE.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.4 }) : new THREE.MeshLambertMaterial({ color: 0x7a4e2f })))); const front = place(st.s - 0.1, halfWidth(st.s, -1) * -1 - 0.45); b.position.set(front.x, 1.95, front.z); b.rotation.y = -p.th; b.castShadow = true; this.chunk(st.s).add(b);
+      this.add(this.cached("pole", () => part(cyl(0.05, 0.06, 3.4, 6), 0xa8934f, [0, 0.75, 0])), st.s, p.x, -0.1, p.z, 0);
     }
   }
   /** Low winter mist, cooking smoke and road dust. A handful of soft sprites, so cheap phones cope. */
