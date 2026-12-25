@@ -40,5 +40,5 @@ const PITCH: Slide[] = [
   { h: "What we do not know yet", bn: "যা এখনও জানি না", body: <Rows rows={[["Real van sizes", "আসল ভ্যানের মাপ", "No reliable dimensions were found. The numbers are assumptions", "নির্ভরযোগ্য মাপ পাওয়া যায়নি। সংখ্যাগুলো অনুমান"], ["Real players", "আসল খেলোয়াড়", "Nobody outside the build has tested it", "বাইরের কেউ এখনও খেলে দেখেনি"], ["Low-cost phones", "সস্তা ফোন", "Built for them, not yet measured on one", "তাদের জন্যই বানানো, তবে এখনও মাপা হয়নি"], ["Local detail", "স্থানীয় খুঁটিনাটি", "Trees, houses and Rangpuri lines need a local eye", "গাছ, বাড়ি আর রংপুরি কথা স্থানীয় চোখে দেখা দরকার"]]} /> },
   { h: "Try it now", bn: "এখনই চালিয়ে দেখো", dark: true, body: <Two a={<><P en="Open Ride and press W, or hold Pedal on a phone. Brake before the first sharp bend." bn="চালাও খুলে W চাপো, ফোনে প্যাডেল ধরে রাখো। প্রথম তীক্ষ্ণ বাঁকের আগে ব্রেক দাও।" /><P en="We ask for three things: a real van to measure, a native speaker, and ten riders in Nisbetganj." bn="আমরা তিনটি জিনিস চাই: মাপার জন্য একটা আসল ভ্যান, একজন রংপুরিভাষী, আর নিসবেতগঞ্জের দশজন চালক।" /><Link className="btn btn-main w-fit" href="/play"><T en="Ride now" bn="এখনই চালাও" /></Link></>} b={<Rug segments={seg("cccccc")} className="mx-auto h-72" />} /> },
 ];
-export const Talk = () => <Deck title="Presentation" slides={TALK} />;
-export const Pitch = () => <Deck title="Pitch deck" slides={PITCH} />;
+export const Talk = () => <Deck title="Presentation" bn="উপস্থাপনা" slides={TALK} />;
+export const Pitch = () => <Deck title="Pitch deck" bn="পিচ ডেক" slides={PITCH} />;

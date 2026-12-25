@@ -9,6 +9,9 @@ const baloo = Baloo_Da_2({ variable: "--font-baloo", subsets: ["bengali", "latin
 const hind = Hind_Siliguri({ variable: "--font-hind", subsets: ["bengali", "latin"], weight: ["400", "600", "700"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://game-psi-navy-40.vercel.app"),
+  openGraph: { title: "হামার রাস্তা · Hamar Rasta", description: "রংপুরের গ্রামে ভ্যান চালাও। Pedal a van through rural Rangpur.", type: "website", locale: "bn_BD", images: [{ url: "/shots/share.jpg", width: 1200, height: 630, alt: "A pedal van on a village road" }] },
+  twitter: { card: "summary_large_image" },
   title: { default: "হামার রাস্তা (Hamar Rasta): pedal a van through rural Rangpur", template: "%s | Hamar Rasta" },
   description: "Say where the van should go, then pedal it there yourself. A 3D riding game on the earth roads of Nisbetganj, Rangpur, in Bangla and English.",
 };
