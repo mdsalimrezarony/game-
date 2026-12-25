@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Ride controls follow the kind of pointer, not the width: a phone held sideways still needs its buttons. */
+@custom-variant mouse { @media (min-width: 48rem) and (pointer: fine) { @slot; } }
+@custom-variant side { @media (max-height: 520px) and (min-width: 560px) and (pointer: coarse) { @slot; } }
 
 :root {
   --fog: #e9efec;
