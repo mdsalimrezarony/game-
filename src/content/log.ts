@@ -12,4 +12,5 @@ export const CYCLES: { at: string; scores: [number, number, number, number]; wea
   { at: "13:08", scores: [88, 90, 91, 92], weak: "On a phone the keeper had to scroll sideways to read the list of trips and the day's times.", changed: "Both are simple lists on phones, and a tap opens the trip." },
   { at: "13:10", scores: [88, 91, 91, 92], weak: "On a phone nothing said how to start pedalling. Someone watching the careful rider had to pause and leave before riding.", changed: "Two short touch hints at the start, and a Ride it yourself button while watching." },
   { at: "13:12", scores: [90, 91, 91, 92], weak: "Riding and planning were joined in one direction only. The backup rules missed the words from the primary school.", changed: "After a ride the app suggests the next trip from how it went and opens the planner with the words filled in. Reading fixed and one test added." },
+  { at: "13:14", scores: [90, 91, 91, 92], weak: "Small wording faults in Bangla answers, and a label on top of its line in the ending chart.", changed: "All four fixed. The live explanation now says when two trips differ only by the helping hand." },
 ];

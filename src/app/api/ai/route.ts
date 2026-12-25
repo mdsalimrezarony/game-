@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   if (/(?:\+?88)?01[3-9][\d -]{8,11}|\b(?:\d[ -]?){10,17}\b|\S+@\S+\.\w+/.test(text + facts)) return fail("private", 400);
   const key = process.env.GEMINI_API_KEY; if (!key) return fail("nokey", 503);
   const clean = (x: string) => x.replace(/<\/?user>/gi, " ");
-  const prompt = task === "read" ? `<user>${clean(text)}</user>` : `Write in ${b.lang === "bn" ? "simple Bangla (Bengali script)" : "simple English"}.\nFacts: <user>${clean(facts)}</user>`;
+  const prompt = task === "read" ? `<user>${clean(text)}</user>` : `Write in ${b.lang === "bn" ? "simple spoken Bangla (Bengali script), addressing the reader as তুমি and never as আপনি" : "simple English"}.\nFacts: <user>${clean(facts)}</user>`;
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), TIMEOUT), reasons: string[] = [];
   const call = async (model: string) => {
     try {
