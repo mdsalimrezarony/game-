@@ -54,7 +54,7 @@ export function Ride({ cfg, watch = false, lines = [], onEnd, onExit }: { cfg: R
   const free = () => { slide.current = 0; setKnob(0); }; const pad = "select-none touch-none rounded-lg border-2 border-white/80 bg-pond/75 font-bold text-white active:bg-mustard active:text-ink";
   const h = hud, danger = h ? Math.min(1, h.ratio) : 0, fast = !!h?.tip && h.kmh > h.tip * 0.92;
   return (
-    <div ref={box} className="on-dark relative h-[calc(100dvh-56px)] min-h-[420px] w-full overflow-hidden bg-[#cfdad7] select-none">
+    <div ref={box} className="on-dark relative h-[calc(100dvh-56px)] min-h-[420px] w-full side:fixed side:inset-0 side:z-50 side:h-dvh side:min-h-0 overflow-hidden bg-[#cfdad7] select-none">
       <canvas ref={canvas} className="block h-full w-full touch-none" aria-label={t("The village road, seen from behind the van", "ভ্যানের পেছন থেকে গ্রামের রাস্তা")} role="img" />
       {!h && !fail && <div className="absolute inset-0 grid place-items-center bg-pond text-white"><p className="display text-2xl font-bold">{t("Laying out the village…", "গ্রাম সাজানো হচ্ছে…")}</p></div>}
       {fail && <div className="absolute inset-0 grid place-items-center bg-pond p-6 text-center text-white"><div><p className="display text-2xl font-bold">{t("This browser cannot show 3D.", "এই ব্রাউজার 3D দেখাতে পারে না।")}</p><p className="mt-2">{t("Turn on hardware acceleration, or open the page in Chrome or Firefox.", "হার্ডওয়্যার অ্যাক্সিলারেশন চালু করো, অথবা Chrome বা Firefox-এ খোলো।")}</p><button className="btn mt-4" onClick={onExit}>{t("Go back", "ফিরে যাও")}</button></div></div>}
