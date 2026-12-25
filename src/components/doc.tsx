@@ -12,6 +12,8 @@ function tr(x: ReactNode): ReactNode {
   return x;
 }
 const useTr = () => { const { lang } = useLang(); return lang === "bn" ? { x: tr, s: line } : { x: (n: ReactNode) => n, s: (s: string) => s }; };
+/** One known label in the reader's language, for text inside links. */
+export const Tx = ({ s }: { s: string }) => <>{useTr().s(s)}</>;
 export function Doc({ en, bn, sumEn, sumBn, toc, detailEn, children }: { detailEn?: boolean; en: string; bn: string; sumEn: string; sumBn: string; toc?: [string, string][]; children: ReactNode }) {
   const t = useT();
   return <div className="wrap prose-doc py-8"><h1>{t(en, bn)}</h1><div className="mt-4 max-w-[72ch] border-l-[6px] border-mustard bg-white p-4 text-lg"><p>{t(sumEn, sumBn)}</p><details className="mt-1"><summary className="min-h-11 content-center font-bold text-indigo underline">{t("বাংলায় পড়ো", "Read in English")}</summary><p lang={t("bn", "en")}>{t(sumBn, sumEn)}</p></details></div>{detailEn && t("", "x") && <p className="mt-3">{t("", "উন্নতির খাতার লেখা ইংরেজিতে, বাকি সব বাংলায়।")}</p>}{toc && <nav aria-label="On this page" className="mt-5 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">{toc.map(([h, l]) => <a key={h} href={"#" + h} className="flex min-h-11 shrink-0 items-center rounded border border-[#7d918b] bg-white px-3 font-semibold !no-underline">{t(l, BN[l] ?? l)}</a>)}</nav>}{children}</div>;

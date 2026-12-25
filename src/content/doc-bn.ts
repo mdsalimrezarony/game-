@@ -1,5 +1,6 @@
 /** Bangla for the detail on the document pages, keyed by the English text. A missing key shows the English. */
 export const DOC_BN: Record<string, string> = {
+ "End of a ride": "রাইডের শেষে",
  "Touch": "আঙুলে চালানো",
  "Pedal and steer together": "প্যাডেল আর ঘোরানো একসঙ্গে চলে",
  "All four main pages open and the ride starts": "চারটি মূল পাতাই খোলে, রাইড শুরু হয়",
@@ -404,7 +405,6 @@ export const DOC_BN: Record<string, string> = {
  "One button, no sign-up, helping hand on for the first ride": "এক বোতাম, সাইন-আপ নেই, প্রথম রাইডে শেখার সাহায্য চালু",
  "2. Tell me why I fell": "২. কেন পড়লাম বলো",
  "Each ending names the cause and one thing to try, and charts the last seconds": "প্রতি শেষে কারণ আর একটা পরামর্শ, শেষ কয়েক সেকেন্ডের চিত্রসহ",
- "End of a ride": "রাইডের শেষে",
  "3. I do not like forms": "৩. ফর্ম ভালো লাগে না",
  "One box, any wording, examples to tap": "একটাই ঘর, যেভাবে খুশি লেখো, চাপার মতো উদাহরণ আছে",
  "4. My phone is weak and data costs money": "৪. ফোন দুর্বল, ডেটার দাম আছে",
