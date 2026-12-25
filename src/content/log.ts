@@ -10,4 +10,5 @@ export const CYCLES: { at: string; scores: [number, number, number, number]; wea
   { at: "13:03", scores: [88, 89, 90, 90], weak: "After a fall there was nothing to aim for. Offline, the trip planner did not open unless it had been opened before.", changed: "A red cloth marks where your last ride ended. The phone buzzes at the edge and its screen stays on. All four main pages are stored on the first visit." },
   { at: "13:06", scores: [88, 89, 90, 92], weak: "The guide page still had most of its research, decisions and tests only in English, although Bangla opens first.", changed: "Everything on this page except this log is now in Bangla too." },
   { at: "13:08", scores: [88, 90, 91, 92], weak: "On a phone the keeper had to scroll sideways to read the list of trips and the day's times.", changed: "Both are simple lists on phones, and a tap opens the trip." },
+  { at: "13:10", scores: [88, 91, 91, 92], weak: "On a phone nothing said how to start pedalling. Someone watching the careful rider had to pause and leave before riding.", changed: "Two short touch hints at the start, and a Ride it yourself button while watching." },
 ];
