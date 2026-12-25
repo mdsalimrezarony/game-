@@ -16,7 +16,7 @@ export function Play() {
   const trip = s?.trips.find((x) => x.id === tripId), opt = trip && chosen(trip);
   useEffect(() => { const q = new URLSearchParams(location.search);
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (q.get("trip")) setTrip(q.get("trip")); if (q.get("watch")) { setWatch(true); setMode("ride"); } }, []);
+    if (q.get("trip")) setTrip(q.get("trip")); if (q.get("watch")) { const from = Math.max(0, Math.min(5, Math.floor(Number(q.get("from"))) || 0)); setCfg((c) => ({ ...c, from, help: false })); setWatch(true); setMode("ride"); } }, []);
   if (!s) return <div className="grid h-[70vh] place-items-center"><h1>{t("Ride the Nisbetganj road", "নিসবেতগঞ্জের রাস্তায় চালাও")}</h1></div>;
   const ready = s.trips.filter((x) => x.riderId === s.riderId && (x.status === "approved" || x.status === "failed")), rideable = trip && ["approved", "failed", "riding"].includes(trip.status), best = Math.max(0, ...s.runs.filter((r) => r.riderId === s.riderId).map((r) => r.points));
   const go = (c: RideConfig, id: string | null) => { if (id) { const x = s.trips.find((q) => q.id === id); if (x?.status !== "riding") { const o = st.do({ t: "start", id }, false); if (o.err) return; } } setTrip(id); setCfg(c); setWatch(false); setRes(null); setKey((k) => k + 1); setMode("ride"); window.scrollTo(0, 0); };
