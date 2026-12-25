@@ -22,6 +22,8 @@ const cyl = (a: number, b: number, h: number, n = 7) => new THREE.CylinderGeomet
 const ball = (r: number, n = 7) => new THREE.SphereGeometry(r, n, Math.max(4, n - 2));
 const blob = (r: number) => new THREE.IcosahedronGeometry(r, 1);
 const join = (a: G[]) => mergeGeometries(a)!;
+/** Darker underneath, sunlit on top, so a crown reads as a crown. */
+function crown(g: G, from = 1.8): G { const p = g.attributes.position, c = g.attributes.color, b = new THREE.Box3().setFromBufferAttribute(p as THREE.BufferAttribute), h = Math.max(0.1, b.max.y - from); for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < from) continue; const u = (y - from) / h, f = 0.62 + u * 0.75, w = Math.max(0, u - 0.45) * 0.1; c.setXYZ(i, c.getX(i) * f + w, c.getY(i) * f + w * 0.9, c.getZ(i) * f); } return g; }
 
 /* ---------- things ---------- */
 function weaveTexture(seed: number) {
@@ -83,7 +85,7 @@ export class Scene3D {
   private van = new THREE.Group(); private body = new THREE.Group(); private front = new THREE.Group(); private wheels: THREE.Mesh[] = []; private legs: THREE.Mesh[] = []; private crankM!: THREE.Mesh; private rider!: THREE.Group;
   private cargo = new THREE.Group(); private cargoKey = ""; private folkM = new Map<number, THREE.Object3D>(); private waiting = new Map<string, THREE.Object3D>();
   private helpers: THREE.Object3D[] = []; private camPos = new THREE.Vector3(); private look = new THREE.Vector3(); private first = true; private birds: THREE.Mesh[] = []; private t = 0; private sway: THREE.IUniform<number> = { value: 0 }; private geoCache = new Map<string, G>(); private water: THREE.Mesh[] = [];
-  still = false;
+  still = false; private puffs: { s: THREE.Sprite; x: number; z: number; o: number; home: number }[] = []; private mist: { s: THREE.Sprite; a: number; d: number }[] = []; private dust: { s: THREE.Sprite; life: number }[] = []; private dustT = 0;
 
   constructor(canvas: HTMLCanvasElement, public quality: Quality) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: quality === "high", powerPreference: "high-performance" });
@@ -94,7 +96,7 @@ export class Scene3D {
     this.sun = new THREE.DirectionalLight(0xffe2b0, 2.5); this.scene.add(this.sun, this.sun.target);
     this.sun.shadow.mapSize.set(1024, 1024); const c = this.sun.shadow.camera; c.left = c.bottom = -17; c.right = c.top = 17; c.near = 1; c.far = 70; this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.03;
     this.renderer.shadowMap.type = THREE.PCFShadowMap; this.setQuality(quality);
-    this.sky(); this.ground(); this.road(); this.nature(); this.village(); this.buildVan();
+    this.sky(); this.ground(); this.road(); this.nature(); this.village(); this.air(); this.buildVan();
   }
   setQuality(q: Quality) {
     this.quality = q; this.renderer.setPixelRatio(q === "high" ? Math.min(2, devicePixelRatio) : Math.min(1, devicePixelRatio)); this.renderer.shadowMap.enabled = q === "high"; this.sun.castShadow = q === "high";
@@ -184,7 +186,7 @@ export class Scene3D {
     this.scatter("mustard", mustard, must, false, swayMat);
     this.scatter("potato", () => join([0, 1, 2].map((i) => part(new THREE.IcosahedronGeometry(0.17), i ? 0x4d7a36 : 0x629045, [i * 0.22 - 0.2, 0.13, (i % 2) * 0.15], [i, i, 0], [1, 0.75, 1], 0.3))), pot, false);
     this.scatter("tuft", () => join([0, 1, 2, 3, 4].map((i) => part(new THREE.ConeGeometry(0.035, 0.42, 3), i % 2 ? 0x8f9c4e : 0x71863d, [Math.cos(i * 1.3) * 0.12, 0.19, Math.sin(i * 1.3) * 0.12], [Math.sin(i * 1.3) * 0.4, 0, -Math.cos(i * 1.3) * 0.4]))), trees.tuft, false, swayMat);
-    this.scatter("mango", treeMango, trees.mango, true); this.scatter("neem", treeNeem, trees.neem, true); this.scatter("betel", treeBetel, trees.betel, true); this.scatter("bamboo", bamboo, trees.bamboo, true); this.scatter("banana", banana, trees.banana, true);
+    this.scatter("mango", () => crown(treeMango(), 2.4), trees.mango, true); this.scatter("neem", () => crown(treeNeem(), 2.9), trees.neem, true); this.scatter("betel", treeBetel, trees.betel, true); this.scatter("bamboo", () => crown(bamboo(), 0.5), trees.bamboo, true); this.scatter("banana", banana, trees.banana, true);
   }
   private spots: { s: number; d: number; k: string; r: number }[] = [];
   private layoutVillage() {
@@ -218,12 +220,28 @@ export class Scene3D {
       if (q.k === "boats") { const o = place(q.s, -38), o2 = place(q.s + 26, -42); this.add(this.cached("boat", boat), q.s, o.x, FIELD, o.z, -p.th + 0.2); this.add(this.cached("boat", boat), q.s, o2.x, FIELD, o2.z, -p.th - 0.1); }
       if (q.k === "pond") { const m = new THREE.Mesh(new THREE.CircleGeometry(6.4, 22), new THREE.MeshPhongMaterial({ color: 0x6d9190, specular: 0xfff0d0, shininess: 70 })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, FIELD + 0.1, p.z); this.chunk(q.s).add(m); const ring = this.add(this.cached("pondring", () => part(new THREE.TorusGeometry(6.6, 0.45, 5, 26), 0x8a8a4e, [0, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 0.6])), q.s, p.x, FIELD + 0.05, p.z, 0); ring.castShadow = false; put("banana", banana, -6.4, -4); put("betel", treeBetel, 6.2, -4.5); this.add(this.cached("ducks", ducks), q.s, p.x + 1, FIELD + 0.08, p.z, R() * 6); }
     });
+    for (let s = 70, i = 0; s < ROUTE_LEN - 30; s += 47, i++) { const side = i % 2 ? 1 : -1, q = place(s, side * (6.5 + (i % 4) * 2.4)); if (!this.free(q.x, q.z, 0.9, 4.6) || this.inRiver(q.x, q.z)) continue; const m = this.add(this.cached("work" + (i % 3), () => [person(0xd9d2bf, 0x3a6a8c, { hat: true }), person(0x983244, 0xc0562f, { sari: true }), person(0x7fa0b4, 0x5a4a78, { hat: true })][i % 3]), s, q.x, FIELD, q.z, i * 1.9); m.rotation.order = "YXZ"; m.rotation.x = -0.5; }
     for (const st of STOPS) {
       const p = place(st.s, halfWidth(st.s, -1) * -1 - 0.45), c = document.createElement("canvas"); c.width = 256; c.height = 160; const x = c.getContext("2d")!; x.fillStyle = "#f2b90f"; x.fillRect(0, 0, 256, 160); x.fillStyle = "#a81f2b"; for (let i = 0; i < 8; i++) for (const y of [0, 142]) { x.beginPath(); x.moveTo(i * 32 + 16, y); x.lineTo(i * 32 + 32, y + 9); x.lineTo(i * 32 + 16, y + 18); x.lineTo(i * 32, y + 9); x.fill(); }
       x.fillStyle = "#14231f"; x.textAlign = "center"; const fam = getComputedStyle(document.documentElement).getPropertyValue("--font-baloo") || "sans-serif"; x.font = `800 40px ${fam}`; x.fillText(st.bn, 128, 72, 240); x.font = `700 34px ${fam}`; x.fillText(String(st.s).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[+d]) + " মি", 128, 118);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const b = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.78, 0.05), [0, 1, 2, 3, 4, 5].map((i) => (i > 3 ? new THREE.MeshLambertMaterial({ map: t }) : new THREE.MeshLambertMaterial({ color: 0x7a4e2f })))); b.position.set(p.x, 1.95, p.z); b.rotation.y = -p.th; b.castShadow = true; this.chunk(st.s).add(b);
       this.add(this.cached("pole", () => part(cyl(0.05, 0.06, 3.4, 6), 0xa8934f, [0, 0.75, 0])), st.s, p.x, -0.1, p.z + 0.05, 0);
     }
+  }
+  /** Low winter mist, cooking smoke and road dust. A handful of soft sprites, so cheap phones cope. */
+  private air() {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 64; const x = cv.getContext("2d")!, g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,.9)"); g.addColorStop(0.5, "rgba(255,255,255,.35)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    const map = new THREE.CanvasTexture(cv), mk = (color: number, opacity: number) => new THREE.Sprite(new THREE.SpriteMaterial({ map, color, opacity, transparent: true, depthWrite: false }));
+    for (let i = 0; i < 9; i++) { const s = mk(0xeef0e8, 0.3); (s.material as THREE.SpriteMaterial).fog = false; s.scale.set(46, 5.5, 1); this.mist.push({ s, a: ((i * 61) % 100) / 100, d: 34 + (i % 3) * 16 }); this.scene.add(s); }
+    for (const q of this.spots.filter((k) => k.k === "home")) { const p = place(q.s, q.d + Math.sign(q.d) * 3.4); for (let i = 0; i < 5; i++) { const s = mk(0xd9dcda, 0.3); this.chunk(q.s).add(s); this.puffs.push({ s, x: p.x, z: p.z, o: i / 5, home: q.s }); } }
+    for (let i = 0; i < 10; i++) { const s = mk(0xd2b48a, 0); this.dust.push({ s, life: 0 }); this.scene.add(s); }
+  }
+  private moveAir(sim: Sim, dt: number) {
+    const T = this.still ? 0 : this.t;
+    this.mist.forEach((m, i) => { const u = (m.a + T * 0.004) % 1, c = place(sim.s + m.d, (u - 0.5) * 120); m.s.position.set(c.x, FIELD + 1.5 + (i % 2) * 0.7, c.z); });
+    for (const q of this.puffs) { if (Math.abs(q.home - sim.s) > 120) continue; const u = (q.o + T * 0.09) % 1; q.s.position.set(q.x + u * u * 2.6, 2.1 + u * 5.5, q.z + u); const k = 0.7 + u * 2.6; q.s.scale.set(k, k, 1); (q.s.material as THREE.SpriteMaterial).opacity = 0.34 * Math.sin(u * Math.PI); }
+    this.dustT += dt; if (this.dustT > 0.16 && sim.v > 2.6 && !sim.done && !this.still) { this.dustT = 0; const d = this.dust.find((q) => q.life <= 0); if (d) { d.life = 1; const side = this.dust.indexOf(d) % 2 ? 0.5 : -0.5, p = place(sim.s - 0.35, sim.d + side); d.s.position.set(p.x, 0.12, p.z); } }
+    for (const d of this.dust) { if (d.life <= 0) { d.s.visible = false; continue; } d.life -= dt * 1.1; d.s.visible = true; const k = 0.25 + (1 - d.life) * 0.9; d.s.scale.set(k, k * 0.7, 1); d.s.position.y += dt * 0.22; (d.s.material as THREE.SpriteMaterial).opacity = Math.max(0, d.life) * 0.3; }
   }
   private buildVan() {
     const wood = [0xa9743f, 0x97642f, 0xb5814b, 0x8d5c2c], g: G[] = [];
@@ -280,6 +298,7 @@ export class Scene3D {
     const sd = new THREE.Vector3(-0.62, 0.5, -0.6).normalize(); this.sun.target.position.copy(this.van.position); this.sun.position.copy(this.van.position).addScaledVector(sd, 34);
     const sky = this.scene.getObjectByName("sky")!, sp = this.scene.getObjectByName("sunsprite")!; sky.position.copy(this.cam.position); sp.position.copy(this.cam.position).add(new THREE.Vector3(-0.45, 0.24, -1).normalize().multiplyScalar(340));
     this.birds.forEach((b, i) => { const a = this.t * 0.05 + i * 0.09; b.position.set(this.cam.position.x + Math.sin(a) * 45 - 10 + (i % 3) * 2, 19 + (i % 4), this.cam.position.z - 52 + i * 1.6); b.scale.set(1.5, 1 + Math.sin(this.t * 7 + i) * 1.3, 1.5); });
+    this.moveAir(sim, dt);
     const now = Math.floor(sim.s / 60); for (const c of this.chunks) c.g.visible = c.s >= now - 1 && c.s <= now + 2;
     this.renderer.render(this.scene, this.cam);
   }
