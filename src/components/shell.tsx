@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useLang, useT } from "@/lib/i18n";
 import { Bell } from "@/components/bell";
+import { Offline } from "@/components/offline";
 
 export const MAIN = [
   ["/play", "Ride", "চালাও"],
@@ -42,6 +43,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <nav aria-label={t("Main", "প্রধান")} className="hidden md:flex md:gap-1">
             {MAIN.map(([h, en, bn]) => <Link key={h} href={h} className={item(h)} aria-current={path === h ? "page" : undefined}>{t(en, bn)}</Link>)}
           </nav>
+          <Offline />
           <Bell />
           <button className="min-h-11 min-w-11 rounded px-2 font-semibold hover:bg-white/10" onClick={() => setLang(lang === "en" ? "bn" : "en")} aria-label={lang === "en" ? "বাংলায় দেখো" : "Switch to English"}>{lang === "en" ? "বাংলা" : "EN"}</button>
           <div ref={box} className="relative">

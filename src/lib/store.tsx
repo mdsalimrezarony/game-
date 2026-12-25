@@ -26,7 +26,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{ s, do: run, reset, say }}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center px-4">
         {toast && (
           <div key={toast.id} className={`pop pointer-events-auto flex max-w-lg items-center gap-3 rounded border-2 border-ink px-4 py-2 font-semibold shadow-lg ${toast.bad ? "bg-[#ffe9e6]" : "bg-white"}`}>
             <span className={`h-3 w-3 shrink-0 rotate-45 ${toast.bad ? "bg-red" : "bg-mustard"}`} aria-hidden /><span>{toast[lang]}</span>

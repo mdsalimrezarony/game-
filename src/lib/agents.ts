@@ -81,7 +81,7 @@ export const stopName = (i: number): Bi => STOPS[Math.max(0, Math.min(6, i))];
 export function scoreOption(o: { from: number; to: number; load: Load; help: boolean; trips: number }, f: Fields, prefs: Prefs | null, recs: Knowledge[]): Option {
   const loads = [o.load], h = cgHeight(loads), tb = tightest(o.from, o.to), tightR = tb?.r ?? 30, safe = tipKmh(h, tightR), seconds = rideSeconds(o.from, o.to, loads) * o.trips;
   const asked = f.goods && f.goods !== "none" ? Math.min(f.qty ?? 2, MAX_QTY * 3) : 0, carried = o.load.qty * o.trips;
-  const carry = f.goods === null ? 70 : f.goods === "none" ? (o.load.qty ? 30 : 100) : Math.round(100 * Math.min(1, carried / Math.max(1, asked)) - (carried > asked ? 15 : 0));
+  const carry = f.goods === null ? 70 : f.goods === "none" ? (o.load.qty ? 30 : 100) : Math.round(100 * Math.min(1, carried / Math.max(1, asked)) - (carried > asked ? 15 : 0) - (o.trips > 1 && asked <= MAX_QTY ? 30 : 0));
   const place = (f.from === null || f.from === o.from ? 50 : 10) + (f.to === null || f.to === o.to ? 50 : 10);
   const mins = seconds / 60, time = f.minutes ? Math.max(0, Math.round(100 - (Math.max(0, mins - f.minutes) * 45 + Math.max(0, f.minutes - mins) * 9))) : Math.round(Math.max(30, 100 - mins * 4));
   const steady = Math.round(Math.max(0, Math.min(100, (safe / 15) * 100 - 8))), nervous = f.skill === "new" || f.pace === "careful";
@@ -89,14 +89,14 @@ export function scoreOption(o: { from: number; to: number; load: Load; help: boo
   const factors: Factor[] = [
     { en: `Carries ${carried || "nothing"}${asked ? ` of the ${asked} you asked for` : ""}`, bn: asked ? `${bnDigits(asked)}টির মধ্যে ${bnDigits(carried)}টি নেয়` : carried ? `${bnDigits(carried)}টি নেয়` : "খালি ভ্যান", score: carry, weight: 0.3 },
     { en: `Goes ${STOPS[o.from].en} to ${STOPS[o.to].en}`, bn: `${STOPS[o.from].bn} থেকে ${STOPS[o.to].bn}`, score: place, weight: 0.2 },
-    { en: `Tips above ${safe.toFixed(0)} km/h on its sharpest bend`, bn: `সবচেয়ে তীক্ষ্ণ বাঁকে ${bnDigits(safe.toFixed(0))} কিমি/ঘণ্টার বেশি হলে উল্টায়`, score: steady, weight: nervous ? 0.27 : 0.2 },
+    { en: safe >= 15 ? `Stays up at full speed (limit ${safe.toFixed(0)} km/h, the van does 15)` : `Tips above ${safe.toFixed(0)} km/h on its sharpest bend`, bn: safe >= 15 ? `পুরো গতিতেও সোজা থাকে (সীমা ${bnDigits(safe.toFixed(0))}, ভ্যান যায় ১৫ কিমি/ঘণ্টা)` : `সবচেয়ে তীক্ষ্ণ বাঁকে ${bnDigits(safe.toFixed(0))} কিমি/ঘণ্টার বেশি হলে উল্টায়`, score: steady, weight: nervous ? 0.27 : 0.2 },
     { en: `Takes about ${mmss(seconds)} min${f.minutes ? `, you have ${f.minutes}` : ""}`, bn: `প্রায় ${bnDigits(mmss(seconds))} মিনিট লাগে${f.minutes ? `, তোমার হাতে ${bnDigits(f.minutes)}` : ""}`, score: time, weight: f.pace === "quick" || f.minutes ? 0.25 : 0.12 },
     { en: o.help ? "Helping hand on" : "You steer alone", bn: o.help ? "শেখার সাহায্য চালু" : "নিজে নিজে চালাবে", score: handy, weight: 0.12 },
   ];
   const W = factors.reduce((a, x) => a + x.weight, 0); let score = factors.reduce((a, x) => a + x.score * x.weight, 0) / W, memory: Bi | null = null;
   if (prefs?.on) {
     const L = prefs.learned, st = prefs.stacking ?? (L.stacking.low - L.stacking.high >= 2 ? "low" : L.stacking.high - L.stacking.low >= 2 ? "high" : null), hp = prefs.help ?? (L.help.yes - L.help.no >= 2 ? true : L.help.no - L.help.yes >= 2 ? false : null);
-    if (st && o.load.qty && o.load.stacking === st) { score += 4; memory = st === "low" ? { en: "Applied because you prefer low loads", bn: "তুমি নিচু বোঝা পছন্দ করো বলে এগিয়ে" } : { en: "Applied because you prefer tall loads", bn: "তুমি উঁচু বোঝা পছন্দ করো বলে এগিয়ে" }; }
+    if (st && o.load.qty > 1 && o.load.stacking === st) { score += 4; memory = st === "low" ? { en: "Applied because you prefer low loads", bn: "তুমি নিচু বোঝা পছন্দ করো বলে এগিয়ে" } : { en: "Applied because you prefer tall loads", bn: "তুমি উঁচু বোঝা পছন্দ করো বলে এগিয়ে" }; }
     if (hp !== null && f.skill === null && o.help === hp) { score += 4; memory = memory ?? (hp ? { en: "Applied because you prefer the helping hand", bn: "তুমি শেখার সাহায্য পছন্দ করো বলে এগিয়ে" } : { en: "Applied because you prefer to steer alone", bn: "তুমি একা চালাতে পছন্দ করো বলে এগিয়ে" }); }
     if (prefs.maxMinutes && !f.minutes && mins <= prefs.maxMinutes) { score += 3; memory = memory ?? { en: `Applied because you prefer rides under ${prefs.maxMinutes} min`, bn: `তুমি ${bnDigits(prefs.maxMinutes)} মিনিটের কম পছন্দ করো বলে এগিয়ে` }; }
   }

@@ -69,7 +69,7 @@ export function Ride({ cfg, watch = false, lines = [], onEnd, onExit }: { cfg: R
         {h.bend && h.tip && !pause && (
           <div className={`absolute left-1/2 top-16 flex -translate-x-1/2 items-center gap-3 rounded-md border-2 border-ink px-3 py-1 sm:top-[72px] ${fast ? "bg-red text-white" : "bg-mustard text-ink"}`}>
             <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden style={{ transform: h.bend.dir < 0 ? "scaleX(-1)" : undefined }}><path d="M8 27V15q0-7 8-7h6" fill="none" stroke="currentColor" strokeWidth="4" /><path d="M20 1.5 28.5 8 20 14.5Z" fill="currentColor" /></svg>
-            <p className="whitespace-nowrap font-bold leading-tight">{h.bend.gap > 1 ? t(`Bend in ${Math.round(h.bend.gap)} m`, `${n(Math.round(h.bend.gap))} মিটারে বাঁক`) : t("In the bend", "বাঁকের ভেতর")}<br /><span className="font-semibold">{t(`tips at ${h.tip.toFixed(0)} km/h`, `${n(h.tip.toFixed(0))} কিমিতে উল্টায়`)}</span></p>
+            <p className="whitespace-nowrap font-bold leading-tight">{h.bend.gap > 1 ? t(`Bend in ${Math.round(h.bend.gap)} m`, `${n(Math.round(h.bend.gap))} মিটারে বাঁক`) : t("In the bend", "বাঁকের ভেতর")}<br /><span className="font-semibold">{h.tip > 17 ? t("wide and easy", "চওড়া, সহজ") : t(`tips at ${h.tip.toFixed(0)} km/h`, `${n(h.tip.toFixed(0))} কিমিতে উল্টায়`)}</span></p>
           </div>
         )}
         {note && !pause && <div key={note.id} className={`pop absolute left-1/2 top-[31%] w-max max-w-[86vw] -translate-x-1/2 rounded-md px-4 py-2 text-center text-lg font-bold ${note.tone === "good" ? "bg-white text-ink" : note.tone === "say" ? "border-2 border-ink bg-white text-ink" : "bg-ink text-white"}`} role="status">{lang === "bn" ? n(note.b.bn) : note.b.en}</div>}

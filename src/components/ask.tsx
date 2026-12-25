@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AGENTS, LIMIT_CHARS, listen, precheck, recommend } from "@/lib/agents";
+import { AGENTS, LIMIT_CHARS, goodsText, listen, precheck, recommend } from "@/lib/agents";
 import { REASON, liveExplain, liveRead } from "@/lib/live";
 import { STOPS } from "@/lib/route";
 import { useStore } from "@/lib/store";
@@ -23,7 +23,7 @@ export function Ask() {
     if (s.live) { const r = await liveRead(raw); if (id !== job.current) return; if ("f" in r) { engine = "live"; const bad = [...new Set([...r.f.unsupported, ...fields.unsupported.filter((u) => u === "tobacco" || u === "motor")])]; fields = { ...r.f, unsupported: bad }; } else setNote(REASON[r.reason] ?? REASON.other); } else await wait(260);
     for (const i of [1, 2, 3]) { if (id !== job.current) return; setStep(i); await wait(230); }
     if (id !== job.current) return; const out = recommend(fields, s.prefs[s.riderId] ?? null, engine); setRec(out); setPick(out.options[0]?.id ?? ""); setStep(4); setTimeout(() => box.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), 60);
-    if (engine === "live" && out.options.length > 1) { const x = await liveExplain(out.options, lang); if (id === job.current && x) setExplain(x); }
+    if (engine === "live" && out.options.length > 1) { const x = await liveExplain(out.options, lang); if (id === job.current && x && !/[0-9০-৯]|\b(two|three|four|five|six|seven|eight|nine|ten) (min|kilo|km)/i.test(x)) setExplain(x); }
   };
   const started = useRef(false);
   useEffect(() => { if (started.current) return; started.current = true; const q = new URLSearchParams(location.search); if (q.get("try")) { const e = EXAMPLES[0][lang];
@@ -55,11 +55,11 @@ export function Ask() {
       <div ref={box} className="scroll-mt-20" aria-live="polite">{rec && <div className="pop mt-5">
         <div className="flex flex-wrap items-center gap-2"><h2 className="mr-2">{rec.options.length ? t("Trips that fit", "মানানসই ট্রিপ") : t("No trip yet", "এখনও ট্রিপ নেই")}</h2><Confidence c={rec.confidence} /><EngineTag rec={rec} /></div>
         {note && <p className="mt-1">{note[lang]}</p>}
-        {F && <p className="mt-2"><b>{t("I understood:", "যা বুঝলাম:")}</b> {[F.goods && F.goods !== "none" ? `${F.qty !== null ? n(F.qty) + " " : ""}${F.goods === "potato" ? t("potato", "আলু") : t("shataranji", "শতরঞ্জি")}` : F.goods === "none" ? t("empty van", "খালি ভ্যান") : null, F.from !== null ? t(`from ${STOPS[F.from].en}`, `${STOPS[F.from].bn} থেকে`) : null, F.to !== null ? t(`to ${STOPS[F.to].en}`, `${STOPS[F.to].bn} পর্যন্ত`) : null, F.minutes ? t(`${F.minutes} minutes`, `${n(F.minutes)} মিনিট`) : null, F.skill === "new" ? t("new or careful rider", "নতুন বা সাবধানী চালক") : F.skill === "sure" ? t("confident rider", "পাকা চালক") : null, F.person ? t(`for ${F.person}`, `${F.person}-এর জন্য`) : null].filter(Boolean).join(", ") || t("nothing I can use yet", "কাজে লাগার মতো কিছু পাইনি")}. {rec.missing.length > 0 && rec.options.length > 0 && t(`You did not say ${rec.missing.map((m) => m.en).join(" or ")}, so I guessed.`, `${rec.missing.map((m) => m.bn).join(" আর ")} বলোনি, তাই ধরে নিয়েছি।`)}</p>}
+        {F && <p className="mt-2"><b>{t("I understood:", "যা বুঝলাম:")}</b> {[F.goods && F.goods !== "none" ? (F.qty ? goodsText({ kind: F.goods, qty: F.qty, stacking: "low" }, lang) : F.goods === "potato" ? t("potato sacks", "আলুর বস্তা") : t("shataranji bundles", "শতরঞ্জির গাঁট")) : F.goods === "none" ? t("empty van", "খালি ভ্যান") : null, F.from !== null ? t(`from ${STOPS[F.from].en}`, `${STOPS[F.from].bn} থেকে`) : null, F.to !== null ? t(`to ${STOPS[F.to].en}`, `${STOPS[F.to].bn} পর্যন্ত`) : null, F.minutes ? t(`${F.minutes} minutes`, `${n(F.minutes)} মিনিট`) : null, F.skill === "new" ? t("new or careful rider", "নতুন বা সাবধানী চালক") : F.skill === "sure" ? t("confident rider", "পাকা চালক") : null, F.person ? t(`for ${F.person}`, `${F.person}-এর জন্য`) : null].filter(Boolean).join(", ") || t("nothing I can use yet", "কাজে লাগার মতো কিছু পাইনি")}. {rec.missing.length > 0 && rec.options.length > 0 && t(`You did not say ${rec.missing.map((m) => m.en).join(" or ")}, so I guessed.`, `${rec.missing.map((m) => m.bn).join(" আর ")} বলোনি, তাই ধরে নিয়েছি।`)}</p>}
         <div className="mt-3"><Flags rec={rec} /></div>
         {rec.options.length > 0 && <>
           <p className="mt-3 max-w-[70ch] text-lg">{explain ?? rec.explain?.[lang]}</p>
-          <div className="mt-4 grid items-start gap-4 lg:grid-cols-[1.25fr_1fr]"><OptionCard o={rec.options[0]} rank={1} picked={pick === rec.options[0].id} onPick={() => setPick(rec.options[0].id)} /><div className="grid gap-4">{rec.options.slice(1).map((o, i) => <OptionCard key={o.id} o={o} rank={i + 2} picked={pick === o.id} onPick={() => setPick(o.id)} />)}</div></div>
+          <div className="mt-4 grid items-start gap-4 grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"><OptionCard o={rec.options[0]} rank={1} picked={pick === rec.options[0].id} onPick={() => setPick(rec.options[0].id)} /><div className="grid gap-4">{rec.options.slice(1).map((o, i) => <OptionCard key={o.id} o={o} rank={i + 2} picked={pick === o.id} onPick={() => setPick(o.id)} />)}</div></div>
           <div className="sticky bottom-0 z-20 -mx-4 mt-5 flex flex-wrap items-center gap-3 border-t-2 border-ink bg-fog px-4 py-3 sm:mx-0"><button className="btn btn-main flex-1 sm:flex-none sm:px-8" onClick={send}>{t("Send to the keeper", "রক্ষকের কাছে পাঠাও")}</button><p className="hidden text-[.95rem] sm:block">{t("Nothing leaves the stand until a person approves it. You can cancel any time before that.", "মানুষ অনুমোদন না করলে কিছুই স্ট্যান্ড ছাড়ে না। তার আগে যেকোনো সময় বাতিল করতে পারো।")}</p></div>
         </>}
       </div>}</div>

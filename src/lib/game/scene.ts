@@ -247,8 +247,8 @@ export class Scene3D {
   private goodsMesh(kind: string, qty: number, high: boolean) {
     const g = new THREE.Group();
     for (let i = 0; i < qty; i++) {
-      if (kind === "potato") { const m = new THREE.Mesh(this.cached("sack", sack), this.mat); const lay = high ? Math.floor(i / 1) : Math.floor(i / 3), c = high ? 0 : (i % 3) - 1; m.position.set(c * 0.33, 0.93 + lay * 0.32, 0.12 + (high ? (i % 2) * 0.05 : 0)); m.rotation.y = high ? i * 1.57 : 0.05 * c; m.castShadow = true; g.add(m); }
-      else { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1.05, 12), new THREE.MeshLambertMaterial({ map: weaveTexture(i + 3) })); const lay = high ? i : i < 3 ? 0 : 1, c = high ? 0 : i < 3 ? i - 1 : 0; m.rotation.set(0, 0, Math.PI / 2); m.position.set(0, 0.9 + lay * 0.27, 0.1 + c * 0.32); m.castShadow = true; g.add(m); }
+      if (kind === "potato") { const m = new THREE.Mesh(this.cached("sack", sack), this.mat); const lay = high ? i : Math.floor(i / 3), c = high || i > 2 ? 0 : i - (Math.min(3, qty) - 1) / 2; m.position.set(c * 0.33, 0.93 + lay * 0.32, 0.12 + (high ? (i % 2) * 0.05 : 0)); m.rotation.y = high ? i * 1.57 : 0.05 * c; m.castShadow = true; g.add(m); }
+      else { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 1.05, 12), new THREE.MeshLambertMaterial({ map: weaveTexture(i + 3) })); const lay = high ? i : i < 3 ? 0 : 1, c = high || i > 2 ? 0 : i - (Math.min(3, qty) - 1) / 2; m.rotation.set(0, 0, Math.PI / 2); m.position.set(0, 0.9 + lay * 0.27, 0.1 + c * 0.32); m.castShadow = true; g.add(m); }
     }
     return g;
   }
